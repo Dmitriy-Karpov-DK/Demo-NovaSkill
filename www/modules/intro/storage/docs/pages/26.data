@@ -1,0 +1,73 @@
+<h1>Локализация</h1>
+<p>
+  <code>Medusa\Lang\Loc</code> загружает словари сообщений и позволяет получать строки по ключу.
+</p>
+
+<h2>Добавление файлов локализации</h2>
+<p>
+  Используйте метод <code>Medusa\Lang\Loc::addFile($file)</code>, чтобы зарегистрировать языковые файлы:
+</p>
+<pre><code class="language-php">Medusa\Lang\Loc::addFile('/app/lang/ru/main.php');
+Medusa\Lang\Loc::addFile('/app/lang/ru/blog.php');</code></pre>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Регистрируйте файлы локализации до автоматического вызова <code>Medusa\Lang\Loc::init()</code>. Для ранней
+    пользовательской инициализации можно использовать файл <code>www/init.php</code>, который подключается на старте
+    приложения до инициализации локализации.
+  </p>
+  <p>
+    Путь автоматически дополняется значением из константы <code>ROOT_FULL_PATH</code>. Если константа не определена,
+    <code>Loc::addFile($file)</code> выбросит исключение <code>LogicException</code> с текстом <code>ROOT_FULL_PATH is
+      not defined</code>.
+  </p>
+  <p>
+    Файл должен существовать на момент регистрации, иначе <code>Loc::addFile($file)</code> выбросит исключение
+    <code>InvalidArgumentException</code> с текстом <code>File "{file}" not found</code>.
+  </p>
+</aside>
+<aside data-callout="tip">
+  <strong>Пример структуры файлов</strong>
+  <p>
+    Пути ниже показаны для примера пользовательского каталога <code>www/app/</code>. При другой настройке автозагрузчика
+    каталог с файлами локализации может отличаться.
+  </p>
+  <strong>www/app/lang/ru/main.php</strong>
+  <pre><code class="language-php">return [
+    'MAIN_TITLE' => 'Главная',
+    'MAIN_DESCRIPTION' => 'Главная страница сервиса',
+];</code></pre>
+  <strong>www/app/lang/ru/blog.php</strong>
+  <pre><code class="language-php">return [
+    'BLOG_TITLE' => 'Блог',
+    'BLOG_DESCRIPTION' => 'Страница блога',
+];</code></pre>
+</aside>
+
+<h2>Инициализация файлов</h2>
+<p>
+  Инициализация файлов происходит автоматически на старте загрузки приложения вызовом метода
+  <code>Medusa\Lang\Loc::init()</code>.
+</p>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    При инициализации в словарь попадают только файлы, которые возвращают непустой массив. Если файл возвращает пустой
+    массив или значение другого типа, он будет пропущен, а в журнал ошибок будет записан <code>RuntimeException</code> с
+    текстом <code>Content not found: {file}</code>.
+  </p>
+</aside>
+
+<h2>Получение сообщений</h2>
+<p>
+  Для получения строки используйте метод <code>Medusa\Lang\Loc::getMessage($key, $default = null)</code>.
+</p>
+<pre><code class="language-php">echo Medusa\Lang\Loc::getMessage('MAIN_TITLE');
+echo PHP_EOL;
+echo Medusa\Lang\Loc::getMessage('MAIN_DESCRIPTION');
+echo PHP_EOL;
+echo Medusa\Lang\Loc::getMessage('BLOG_TITLE');
+echo PHP_EOL;
+echo Medusa\Lang\Loc::getMessage('BLOG_DESCRIPTION');
+echo PHP_EOL;
+echo Medusa\Lang\Loc::getMessage('OTHER', 'Значение по умолчанию');</code></pre>

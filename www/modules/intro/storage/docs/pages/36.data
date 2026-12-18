@@ -1,0 +1,51 @@
+<h1>Entry-точка</h1>
+<p>
+  Entry-точка — это frontend-файл, с которого начинается сборка конкретного блока.
+</p>
+
+<h2>Имя entry-файла</h2>
+<p>
+  Имена entry-файлов задаются в <code>src[].vite.entries</code> файла <code>www/config/frontend.json</code>. Значения
+  указываются в порядке приоритета. В штатной конфигурации список содержит <code>entry.js</code>,
+  <code>entry.jsx</code>, <code>entry.ts</code> и <code>entry.tsx</code>. Конфиг сборки рекурсивно обходит каталоги из
+  <code>src[].path</code> и включает в список entry-файлов только файлы с этими именами.
+</p>
+
+<h2>Типовой entry-файл для приложения</h2>
+<p>
+  Если блок должен монтировать Vue-компонент и его стили, entry-файл может содержать следующий код:
+</p>
+<pre><code class="language-javascript">import {mount} from '@shared/js/mount';
+import {state} from '@shared/js/state';
+
+import {createApp} from 'vue';
+import DefaultTheme from './DefaultTheme.vue';
+import './style.css';
+
+mount('default')
+   .state(state)
+   .each((node, props) => {
+      createApp(DefaultTheme, props).mount(node);
+   });</code></pre>
+<p>
+  Если блок должен монтировать React-компонент и его стили, entry-файл может содержать следующий код:
+</p>
+<pre><code class="language-jsx">import {mount} from '@shared/js/mount';
+import {state} from '@shared/js/state';
+
+import {createRoot} from 'react-dom/client';
+import DefaultTheme from './DefaultTheme.jsx';
+import './style.css';
+
+mount('default')
+   .state(state)
+   .each((node, props) => {
+      createRoot(node).render(<DefaultTheme {...props} />);
+   });</code></pre>
+
+<h2>Entry-файл только для стилей</h2>
+<p>
+  Entry-файл может использоваться и без mount-приложения, например, только для CSS:
+</p>
+<pre><code class="language-javascript">import '@shared/css/reset.css';
+import './style.css';</code></pre>

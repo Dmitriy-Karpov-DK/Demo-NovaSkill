@@ -1,0 +1,77 @@
+<h1>Конфигурация</h1>
+<p>
+  В frontend-слое конфигурация задаёт, откуда берутся исходники, куда попадает сборка и как формируются entry-файлы.
+</p>
+
+<h2>Основной конфиг</h2>
+<p>
+  Основные параметры frontend-слоя задаются в <code>www/config/frontend.json</code>:
+</p>
+<pre><code class="language-json">{
+  "src": [
+    {
+      "path": "/frontend",
+      "twig": {
+        "entries": [
+          "index.html.twig",
+          "index.html",
+          "template.html.twig",
+          "template.html",
+          "view.html.twig",
+          "view.html"
+        ]
+      },
+      "vite": {
+        "entries": [
+          "entry.js",
+          "entry.jsx",
+          "entry.ts",
+          "entry.tsx"
+        ]
+      }
+    }
+  ],
+  "out": {
+    "path": "/build"
+  },
+  "vite": {
+    "alias": {
+      "@shared": "/frontend/_shared"
+    }
+  }
+}</code></pre>
+<ul>
+  <li>
+    <code>src[].path</code> — список каталогов frontend-исходников относительно <code>www/</code>. HTTP-bootstrap
+    регистрирует эти каталоги как source-пути для <code>TwigView</code> и <code>ViteEntry</code>;
+  </li>
+  <li>
+    <code>src[].twig.entries</code> — список имён Twig-файлов для поиска внутри блока. Значения указываются в порядке
+    приоритета;
+  </li>
+  <li>
+    <code>src[].vite.entries</code> — список имён entry-файлов для поиска внутри блока. Значения указываются в порядке
+    приоритета;
+  </li>
+  <li>
+    <code>out.path</code> — каталог результата сборки относительно <code>www/</code>. Он используется как базовый путь
+    для Vite и <code>ViteEntry</code>;
+  </li>
+  <li>
+    <code>vite.alias</code> — карта Vite-алиасов и путей относительно <code>www/</code>.
+  </li>
+</ul>
+
+<h2>Пути источника и сборки</h2>
+<p>
+  В штатной конфигурации поиск исходников выполняется в <code>www/frontend/</code>, а сборка попадает в
+  <code>www/build/</code>.
+</p>
+
+<h2>Vite-сборка</h2>
+<p>
+  Конфиг <code>www/vite.config.js</code> читает <code>www/config/frontend.json</code>, строит список entry-файлов из
+  каталогов <code>src[].path</code> по именам из <code>src[].vite.entries</code> и формирует сборку в
+  <code>www/{out.path}/.vite/manifest.json</code>. При штатном <code>out.path = /build</code> манифест создаётся в
+  <code>www/build/.vite/manifest.json</code>.
+</p>

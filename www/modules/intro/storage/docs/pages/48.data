@@ -1,0 +1,9 @@
+<h1>env</h1>
+<p>Функция <code>env($key)</code> возвращает значение конфигурационного параметра по ключу.</p>
+
+<h2>Пример</h2>
+<p><strong>Код/Результат:</strong></p>
+<pre><code class="language-php">$appUrl = env('APP_URL');
+
+echo $appUrl;</code></pre>
+<pre><code class="language-plaintext">http://localhost:8001</code></pre>

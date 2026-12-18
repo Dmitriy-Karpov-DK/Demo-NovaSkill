@@ -1,0 +1,13 @@
+<?php
+
+$_ENV['STORAGE_ROOT_PATH'] = '/storage';
+
+$_ENV['STORAGE_DIR_PERMISSIONS'] = 0755;
+$_ENV['STORAGE_FILE_PERMISSIONS'] = 0644;
+
+$_ENV['BOOTSTRAP_REDIS_AUTOCONNECT'] = false;
+$_ENV['REDIS_SCHEME'] = 'tcp';
+$_ENV['REDIS_HOST'] = 'redis';
+$_ENV['REDIS_PORT'] = 6379;
+$_ENV['REDIS_USER'] = 'default';
+$_ENV['REDIS_PASS'] = null;

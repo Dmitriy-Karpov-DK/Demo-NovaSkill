@@ -1,0 +1,51 @@
+<h1>Номер телефона</h1>
+<p>
+  <code>Medusa\Helpers\Phone</code> помогает нормализовать номер телефона, подготовить его к сохранению и
+  форматированному выводу.
+</p>
+
+<h2>Инициализация</h2>
+<p>
+  Создайте экземпляр класса и передайте номер, шаблон форматирования, код страны и общую длину номера:
+</p>
+<pre><code class="language-php">use Medusa\Helpers\Phone;
+
+$phone = new Phone('7 995 469 4700', '+x (xxx) xxx xx-xx', '7', 11);</code></pre>
+
+<h2>Подготовка номера к сохранению</h2>
+<p><strong>Код/Результат:</strong></p>
+<pre><code class="language-php">$phoneForSave = $phone->prepareForSave();
+
+if (!is_null($phoneForSave)) {
+    echo $phoneForSave;
+} else {
+    echo 'Номер телефона не удалось подготовить к сохранению';
+}</code></pre>
+<pre><code class="language-plaintext">79954694700</code></pre>
+
+<h2>Подготовка номера к выводу</h2>
+<p><strong>Код/Результат:</strong></p>
+<pre><code class="language-php">$phoneForOutput = $phone->prepareForOutput();
+
+if (!is_null($phoneForOutput)) {
+    echo $phoneForOutput;
+} else {
+    echo 'Номер телефона не удалось подготовить к выводу';
+}</code></pre>
+<pre><code class="language-plaintext">+7 (995) 469 47-00</code></pre>
+<aside data-callout="tip">
+  <strong>Для справки</strong>
+  <p>
+    При форматировании заменяются только символы <code>x</code> в шаблоне, пока в номере остаются цифры. Лишние цифры не
+    выводятся, а лишние <code>x</code> в шаблоне остаются как есть.
+  </p>
+</aside>
+
+<h2>Проверка валидности</h2>
+<pre><code class="language-php">$isValid = $phone->isValid();
+
+if ($isValid) {
+    echo 'Номер телефона корректен';
+} else {
+    echo 'Номер телефона некорректен';
+}</code></pre>

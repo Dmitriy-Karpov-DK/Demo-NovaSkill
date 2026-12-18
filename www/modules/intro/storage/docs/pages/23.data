@@ -1,0 +1,84 @@
+<h1>Redis</h1>
+<p><code>Medusa\Storage\Redis</code> используется для хранения и чтения данных из Redis-сервера.</p>
+
+<h2>Инициализация класса</h2>
+<p>
+  Если в конфигурации включён параметр <code>BOOTSTRAP_REDIS_AUTOCONNECT</code>, объект Redis-сервера уже доступен в
+  глобальной переменной <code>$REDIS</code>.
+</p>
+<p>
+  Для отдельного CLI-скрипта или воркера итоговый флаг автоподключения также можно переопределить служебной
+  PHP-константой <code>BOOTSTRAP_OVERRIDE_REDIS_AUTOCONNECT</code> до подключения <code>www/medusa/index.php</code>.
+  Если такая константа определена, она имеет приоритет над параметром конфигурации
+  <code>BOOTSTRAP_REDIS_AUTOCONNECT</code>.
+</p>
+<pre><code class="language-php">/** @var Medusa\Storage\Redis $REDIS */
+
+global $REDIS;</code></pre>
+<aside data-callout="tip">
+  <strong>Для справки</strong>
+  <p>
+    При автоматическом подключении параметр <code>REDIS_PREFIX</code> передаётся Redis-клиенту как префикс ключей. Если
+    параметр заполнен, префикс автоматически добавляется к ключам методов <code>set()</code>, <code>has()</code>,
+    <code>get()</code> и <code>remove()</code>; вручную указывать его в <code>$key</code> не требуется.
+  </p>
+</aside>
+
+<h2>Установка значения</h2>
+<p>Метод <code>$REDIS->set($key, $value, $ttl = null)</code> сохраняет значение по ключу.</p>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Метод <code>$REDIS->set($key, $value, $ttl = null)</code> не принимает пустой ключ и сериализует значение через
+    <code>json_encode()</code>. При пустом <code>$key</code> будет выброшено исключение
+    <code>InvalidArgumentException</code> с текстом <code>Redis key is empty</code>, а при ошибке сериализации —
+    <code>InvalidArgumentException</code> с текстом <code>Redis encode error: {message}</code>.
+  </p>
+</aside>
+<aside data-callout="tip">
+  <strong>Для справки</strong>
+  <p>Перед сохранением значение автоматически сериализуется в JSON.</p>
+</aside>
+<pre><code class="language-php">$valueSet = $REDIS->set('user_id', 1);
+
+if ($valueSet) {
+    echo 'Ключ "user_id" сохранён';
+} else {
+    echo 'Не удалось сохранить ключ "user_id"';
+}</code></pre>
+
+<h2>Проверка существования ключа</h2>
+<p>Метод <code>$REDIS->has($key)</code> проверяет наличие ключа в Redis.</p>
+<pre><code class="language-php">$valueExists = $REDIS->has('user_id');
+
+if ($valueExists) {
+    echo 'Ключ "user_id" существует';
+} else {
+    echo 'Ключ "user_id" не существует';
+}</code></pre>
+
+<h2>Получение значения</h2>
+<p>
+  Метод <code>$REDIS->get($key, $default = null)</code> возвращает значение по ключу или значение по умолчанию, если
+  ключ отсутствует.
+</p>
+<aside data-callout="warning">
+  <strong>Внимание</strong>
+  <p>
+    Если сохранённое значение не удалось декодировать из JSON, метод <code>get()</code> выбросит исключение
+    <code>UnexpectedValueException</code> с текстом <code>Invalid JSON</code> и кодом <code>400</code>.
+  </p>
+</aside>
+<pre><code class="language-php">$userId = $REDIS->get('user_id', 0);
+
+echo sprintf('Ключ "user_id" содержит значение %d', $userId);</code></pre>
+
+<h2>Удаление значения</h2>
+<p>Метод <code>$REDIS->remove($key)</code> удаляет ключ вместе со значением.</p>
+<pre><code class="language-php">$valueRemoved = $REDIS->remove('user_id');
+
+if ($valueRemoved) {
+    echo 'Ключ "user_id" удалён';
+} else {
+    echo 'Не удалось удалить ключ "user_id"';
+}</code></pre>

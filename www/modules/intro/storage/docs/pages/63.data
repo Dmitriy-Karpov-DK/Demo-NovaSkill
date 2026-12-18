@@ -1,0 +1,42 @@
+<h1>Журнал изменений</h1>
+
+<section>
+  <h2>v0.1.0</h2>
+  <p>
+    Базовый набор компонентов для разработки Web- и API-приложений.
+  </p>
+</section>
+
+<h3>Состав релиза</h3>
+<ul>
+  <li>
+    <strong>Начало:</strong> установка, конфигурация, архитектура, модули и жизненный цикл запроса.
+  </li>
+  <li>
+    <strong>HTTP:</strong> серверный URL, HTTP-запросы, HTTP-ответы, типы ответов JsonResult, JsonError и Html,
+    Web/API-маршрутизация, ресурсные маршруты, HTTP-клиент cURL, cookie и сессии.
+  </li>
+  <li>
+    <strong>Данные и хранилище:</strong> база данных, директории, файлы, изображения, Redis.
+  </li>
+  <li>
+    <strong>Инфраструктура:</strong> почта, почтовые шаблоны, локализация, cron.
+  </li>
+  <li>
+    <strong>Очереди:</strong> RabbitMQ.
+  </li>
+  <li>
+    <strong>Рендеринг и ассеты:</strong> TwigView, ViteEntry.
+  </li>
+  <li>
+    <strong>Frontend-слой:</strong> конфигурация, архитектура, shared-алиасы, state, mount, entry-точка, Twig-шаблон,
+    контракт frontend и backend.
+  </li>
+  <li>
+    <strong>Помощники и функции:</strong> генерация кода/хеша/UUID/токена, электронная почта, номер телефона,
+    Frontend-фасад, Twig, Vite, базовые и вспомогательные функции.
+  </li>
+  <li>
+    <strong>Константы:</strong> общие константы фреймворка.
+  </li>
+</ul>

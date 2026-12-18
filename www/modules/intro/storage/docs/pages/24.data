@@ -1,0 +1,82 @@
+<h1>Почта</h1>
+<p><code>Medusa\Mail\Mail</code> отвечает за формирование и отправку электронных писем.</p>
+
+<h2>Инициализация</h2>
+<p>Создайте экземпляр класса и передайте адрес получателя, тему и тело письма:</p>
+<pre><code class="language-php">use Medusa\Mail\Mail;
+
+$mail = new Mail('vadim.valeev@mail.ru', 'Подтверждение регистрации', '
+  <h1>Добро пожаловать</h1>
+  <p>Ваш аккаунт успешно создан.</p>
+');</code></pre>
+<p>После этого вы сможете настроить письмо через переменную <code>$mail</code>.</p>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    По умолчанию письмо создаётся с заголовком <code>Content-Type: text/plain; charset=utf-8</code>. Если тело письма
+    содержит HTML-разметку, до отправки явно установите значение заголовка <code>text/html; charset=utf-8</code>, иначе
+    HTML будет отправлен как обычный текст.
+  </p>
+  <p>
+    Конструктор проверяет адрес получателя через <code>Medusa\Helpers\Email</code> и выбрасывает исключение
+    <code>InvalidArgumentException</code> с текстом <code>Invalid email</code>, если адрес невалиден или относится к
+    фейковому домену.
+  </p>
+  <p>
+    Для корректной инициализации письма должны быть настроены конфигурационные параметры <code>FROM_MAIL</code> и
+    <code>REPLY_TO_MAIL</code>, так как они используются при формировании стандартных заголовков письма.
+  </p>
+</aside>
+
+<h2>Добавление заголовка</h2>
+<p>Метод <code>$mail->addHeader($key, $value)</code> добавляет заголовок к письму.</p>
+<pre><code class="language-php">$mail->addHeader('Content-Type', 'text/html; charset=utf-8');</code></pre>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Пустые значения <code>$key</code> и <code>$value</code> не допускаются и приводят к исключениям
+    <code>InvalidArgumentException</code> с сообщениями <code>Mail key is empty</code>/<code>Mail value is empty</code>.
+  </p>
+</aside>
+
+<h2>Добавление параметра</h2>
+<p>Метод <code>$mail->addParam($param)</code> добавляет параметр к письму.</p>
+<pre><code class="language-php">$mail->addParam('-ODeliveryMode=d');</code></pre>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Пустое значение <code>$param</code> не допускается и приводит к исключению <code>InvalidArgumentException</code> с
+    сообщением <code>Mail param is empty</code>.
+  </p>
+</aside>
+
+<h2>Добавление вложения</h2>
+<pre><code class="language-php">$mail->addAttachment(ROOT_FULL_PATH . env('STORAGE_ROOT_PATH') . '/attachments/banner', 'welcome-banner.png');</code></pre>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Метод <code>addAttachment()</code> ожидает существующий и доступный для чтения файл. Если файл отсутствует или
+    недоступен для чтения, будет выброшено исключение <code>InvalidArgumentException</code> с текстом <code>File does
+      not exist or is not readable: {file}</code>.
+  </p>
+  <p>
+    Если файл существует, но не удалось его прочитать, метод выбросит исключение <code>RuntimeException</code> с текстом
+    <code>Mail attachment read error: {file}</code>.
+  </p>
+</aside>
+<aside data-callout="tip">
+  <strong>Подсказка</strong>
+  <p>
+    Если базовый storage-каталог был изменён через <code>STORAGE_ROOT_PATH</code>, путь к вложению тоже нужно строить с
+    учётом этого параметра.
+  </p>
+</aside>
+
+<h2>Отправка письма</h2>
+<pre><code class="language-php">$sent = $mail->send();
+
+if ($sent) {
+    echo 'Письмо принято к отправке';
+} else {
+    echo 'Не удалось отправить письмо';
+}</code></pre>

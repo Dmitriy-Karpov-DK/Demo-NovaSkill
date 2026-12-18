@@ -1,0 +1,19 @@
+<h1>normalize_value</h1>
+<p>
+  Функция <code>normalize_value($value)</code> удаляет пробелы по краям строковых значений и приводит числовые строки к
+  типу <code>int</code> или <code>float</code>, если это возможно.
+</p>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Из-за автоматического <code>trim()</code> и числовой нормализации функция может изменить исходный формат строки,
+    например убрать ведущие нули или значимые пробелы.
+  </p>
+</aside>
+
+<h2>Пример</h2>
+<p><strong>Код/Результат:</strong></p>
+<pre><code class="language-php">$normalizedValue = normalize_value('0');
+
+var_dump($normalizedValue);</code></pre>
+<pre><code class="language-plaintext">int(0)</code></pre>

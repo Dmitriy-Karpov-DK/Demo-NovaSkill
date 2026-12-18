@@ -1,0 +1,66 @@
+<h1>Mount</h1>
+<p>
+  Mount — модуль <code>www/frontend/_shared/js/mount.js</code> для инициализации mount-контейнера и привязки
+  state-данных.
+</p>
+
+<h2>Подготовка mount-контейнера</h2>
+<p>
+  Mount-контейнер должен быть заранее подготовлен в HTML-блоке с атрибутом <code>[data-medusa-app-id="{id}"]</code> в
+  разметке документа, где <code>{id}</code> — идентификатор контейнера. Пример:
+</p>
+<pre><code class="language-html"><div data-medusa-app-id="default"></div></code></pre>
+
+<h2>Инициализация mount-контейнера</h2>
+<p>
+  Для инициализации нужно импортировать и вызвать модуль <code>mount(id)</code>, где в аргументе <code>id</code>
+  передаётся значение атрибута <code>data-medusa-app-id</code> HTML-блока mount-контейнера. Пример:
+</p>
+<pre><code class="language-javascript">import {mount} from '@shared/js/mount';
+
+const mountModule = mount('default');</code></pre>
+
+<h2>Инициализация state mount-контейнера</h2>
+<p>
+  Перед инициализацией state для HTML-блока mount-контейнера должен присутствовать атрибут
+  <code>[data-medusa-state-id="{id}"]</code>, где <code>{id}</code> — идентификатор HTML-блока с raw-данными состояния.
+  Пример:
+</p>
+<pre><code class="language-html"><div data-medusa-app-id="default" data-medusa-state-id="medusa-state-default-1"></div></code></pre>
+<p>
+  Затем импортируется модуль <code>state</code> и передаётся в метод <code>mount(id).state(module)</code> в качестве
+  аргумента <code>module</code>. Пример:
+</p>
+<pre><code class="language-javascript">import {state} from '@shared/js/state';
+
+mountModule.state(state);</code></pre>
+
+<h2>Монтирование в контейнер</h2>
+<p>
+  Монтирование контейнера выполняется вызовом метода <code>each(callback)</code>, где в аргументе <code>callback</code>
+  передаётся функция с двумя аргументами:
+</p>
+<ul>
+  <li><strong>node</strong> — DOM-элемент mount-контейнера;</li>
+  <li><strong>props</strong> — объект JavaScript с данными из state-блока.</li>
+</ul>
+<p>
+  Пример монтирования Vue-компонента:
+</p>
+<pre><code class="language-javascript">import {createApp} from 'vue';
+import DefaultTheme from './DefaultTheme.vue';
+import './style.css';
+
+mountModule.each((node, props) => {
+   createApp(DefaultTheme, props).mount(node);
+});</code></pre>
+<p>
+  Пример монтирования React-компонента:
+</p>
+<pre><code class="language-jsx">import {createRoot} from 'react-dom/client';
+import DefaultTheme from './DefaultTheme.jsx';
+import './style.css';
+
+mountModule.each((node, props) => {
+   createRoot(node).render(<DefaultTheme {...props} />);
+});</code></pre>

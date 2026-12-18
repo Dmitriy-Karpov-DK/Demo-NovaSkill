@@ -1,0 +1,30 @@
+<h1>array_change_key_case_recursive</h1>
+<p>
+  Функция <code>array_change_key_case_recursive($array, $case = CASE_LOWER)</code> рекурсивно изменяет регистр ключей в
+  массиве.
+</p>
+<ul>
+  <li><code>$array</code> — массив, с которым будет работать функция;</li>
+  <li><code>$case</code> — константа <code>CASE_UPPER</code> или <code>CASE_LOWER</code> (значение по умолчанию).</li>
+</ul>
+
+<h2>Пример</h2>
+<p><strong>Код/Результат:</strong></p>
+<pre><code class="language-php">$source = [
+    'STATUS' => true,
+    'DATA' => [
+        'MESSAGE' => 'Success message',
+    ],
+];
+
+$result = array_change_key_case_recursive($source, CASE_LOWER);
+
+echo print_r($result, true);</code></pre>
+<pre><code class="language-plaintext">Array
+(
+  [status] => 1
+  [data] => Array
+    (
+      [message] => Success message
+    )
+)</code></pre>

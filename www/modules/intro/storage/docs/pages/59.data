@@ -1,0 +1,23 @@
+<h1>array_get</h1>
+<p>
+  Функция <code>array_get($array, $key)</code> возвращает значение из массива по ключу или пути к ключу.
+</p>
+<ul>
+  <li><code>$array</code> — массив, с которым будет работать функция;</li>
+  <li><code>$key</code> — ключ или путь к ключу через точку.</li>
+</ul>
+
+<h2>Пример</h2>
+<p><strong>Код/Результат:</strong></p>
+<pre><code class="language-php">$responseData = [
+    'status' => true,
+    'info' => [
+        'message' => 'Success message',
+        'code' => 200,
+    ],
+];
+
+$message = array_get($responseData, 'info.message');
+
+echo $message;</code></pre>
+<pre><code class="language-plaintext">Success message</code></pre>

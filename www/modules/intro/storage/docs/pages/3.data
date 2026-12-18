@@ -1,0 +1,429 @@
+<h1>Архитектура</h1>
+<p>
+  Фреймворк Medusa использует компактную структуру: основной код находится в каталоге <code>www/</code>, а
+  дополнительные настройки и данные вынесены в корень проекта. Ниже перечислены ключевые файлы и директории.
+</p>
+
+<h2>Каталог www/</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Объект</th>
+      <th>Назначение</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>.htaccess</code></td>
+      <td>
+        <p>Правила Apache:</p>
+        <ul>
+          <li>кодировка по умолчанию UTF-8;</li>
+          <li>отключён листинг каталогов;</li>
+          <li>разрешены симлинки;</li>
+          <li>задан индексный файл <code>medusa/index.php</code>;</li>
+          <li>отключён вывод PHP-ошибок;</li>
+          <li>включено логирование PHP-ошибок в <code>logs/php_errors.log</code>;</li>
+          <li>
+            все запросы, которые не совпали с реальным файлом, директорией или симлинком, перенаправляются в
+            <code>medusa/index.php</code>.
+          </li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td><code>.env</code></td>
+      <td>
+        Смонтированный из корня файл с переменными окружения. В Docker-окружении источником служит корневой
+        <code>.env</code>, а при его отсутствии — <code>.env.example</code>. Файл содержит параметры:
+        <code>APP_URL</code>, <code>PDO_USER</code>, <code>PDO_PASSWORD</code>, <code>FROM_MAIL</code> и т.д.
+      </td>
+    </tr>
+    <tr>
+      <td><code>init.php</code></td>
+      <td>Пользовательский bootstrap-файл.</td>
+    </tr>
+    <tr>
+      <td><code>error.php</code></td>
+      <td>HTML-страница для Web-ошибок приложения.</td>
+    </tr>
+    <tr>
+      <td><code>favicon.ico</code></td>
+      <td>Иконка приложения.</td>
+    </tr>
+    <tr>
+      <td><code>robots.txt</code></td>
+      <td>Настройки индексации для поисковых роботов.</td>
+    </tr>
+    <tr>
+      <td><code>sitemap.xml</code></td>
+      <td>Карта сайта.</td>
+    </tr>
+    <tr>
+      <td><code>composer.json</code></td>
+      <td>Корневой Composer-файл проекта.</td>
+    </tr>
+    <tr>
+      <td><code>composer.lock</code></td>
+      <td>Зафиксированные версии установленных Composer-пакетов.</td>
+    </tr>
+    <tr>
+      <td><code>vendor/</code></td>
+      <td>Установленные Composer-пакеты.</td>
+    </tr>
+    <tr>
+      <td><code>package.json</code></td>
+      <td>Корневой npm-файл проекта.</td>
+    </tr>
+    <tr>
+      <td><code>package-lock.json</code></td>
+      <td>Зафиксированные версии установленных npm-пакетов.</td>
+    </tr>
+    <tr>
+      <td><code>node_modules/</code></td>
+      <td>Установленные npm-пакеты.</td>
+    </tr>
+    <tr>
+      <td><code>vite.config.js</code></td>
+      <td>Конфигурация Vite-сборки для frontend-слоя с React и Vue-плагинами.</td>
+    </tr>
+    <tr>
+      <td><code>frontend/</code></td>
+      <td>Исходники frontend-слоя: Twig-шаблоны, Vue/React-компоненты и shared-утилиты.</td>
+    </tr>
+    <tr>
+      <td><code>build/</code></td>
+      <td>Результат Vite-сборки (CSS/JS/изображения, шрифты и <code>.vite/manifest.json</code>).</td>
+    </tr>
+    <tr>
+      <td><code>medusa/</code></td>
+      <td>
+        Основной код ядра фреймворка. <strong>Важно:</strong> пользовательские файлы в этом каталоге не создаются.
+      </td>
+    </tr>
+    <tr>
+      <td><code>modules/</code></td>
+      <td>Каталог подключаемых модулей приложения.</td>
+    </tr>
+    <tr>
+      <td><code>config/</code></td>
+      <td>Конфигурационные файлы.</td>
+    </tr>
+    <tr>
+      <td><code>routes/</code></td>
+      <td>Web- и API-маршруты.</td>
+    </tr>
+    <tr>
+      <td><code>cache/</code></td>
+      <td>Каталог кеша: смонтирован из <code>.volumes/cache/</code></td>
+    </tr>
+    <tr>
+      <td><code>storage/</code></td>
+      <td>
+        Локальное хранилище файлов приложения: смонтирован из <code>.volumes/storage/</code>, а при изменении параметра
+        <code>STORAGE_ROOT_PATH</code> mount-путь меняется вместе с ним.
+      </td>
+    </tr>
+    <tr>
+      <td><code>logs/</code></td>
+      <td>Логи приложения: смонтирован из <code>.volumes/logs/</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Каталог www/medusa/</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Объект</th>
+      <th>Назначение</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th colspan="2" scope="colgroup"><strong>Start/</strong></th>
+    </tr>
+    <tr>
+      <td><code>Loader.php</code></td>
+      <td>Регистрация автозагрузчика классов.</td>
+    </tr>
+    <tr>
+      <th colspan="2" scope="colgroup"><strong>Base/</strong></th>
+    </tr>
+    <tr>
+      <td><code>Abstracts/Response.php</code></td>
+      <td>Базовый абстрактный класс для типов HTTP-ответов.</td>
+    </tr>
+    <tr>
+      <td><code>Interfaces/Resource.php</code></td>
+      <td>Интерфейс для контроллеров с CRUD-методами.</td>
+    </tr>
+    <tr>
+      <td><code>Interfaces/ServerUrl.php</code></td>
+      <td>Контракт для работы с серверным URL.</td>
+    </tr>
+    <tr>
+      <td><code>Traits/SecurePassword.php</code></td>
+      <td>Внутренний трейт для хеширования и проверки паролей.</td>
+    </tr>
+    <tr>
+      <th colspan="2" scope="colgroup"><strong>Http/</strong></th>
+    </tr>
+    <tr>
+      <td><code>Server.php</code></td>
+      <td>Работа с адресом текущего запроса.</td>
+    </tr>
+    <tr>
+      <td><code>Request.php</code></td>
+      <td>Работа с входящим HTTP-запросом.</td>
+    </tr>
+    <tr>
+      <td><code>Response.php</code></td>
+      <td>Формирование HTTP-ответа.</td>
+    </tr>
+    <tr>
+      <td>
+        <ul>
+          <li><code>Response/Html.php</code></li>
+          <li><code>Response/JsonResult.php</code></li>
+          <li><code>Response/JsonError.php</code></li>
+        </ul>
+      </td>
+      <td>Типы ответов для HTML и JSON-ответов.</td>
+    </tr>
+    <tr>
+      <td><code>Route.php</code></td>
+      <td>Работа с Web-маршрутами.</td>
+    </tr>
+    <tr>
+      <td><code>Api.php</code></td>
+      <td>Работа с API-маршрутами.</td>
+    </tr>
+    <tr>
+      <td><code>Client/Curl.php</code></td>
+      <td>HTTP-клиент на базе cURL.</td>
+    </tr>
+    <tr>
+      <td><code>Cookie.php</code></td>
+      <td>Работа с cookie.</td>
+    </tr>
+    <tr>
+      <td><code>Session.php</code></td>
+      <td>Работа с сессиями.</td>
+    </tr>
+    <tr>
+      <th colspan="2" scope="colgroup"><strong>Helpers/</strong></th>
+    </tr>
+    <tr>
+      <td><code>Code.php</code></td>
+      <td>Генератор числовых кодов по маске.</td>
+    </tr>
+    <tr>
+      <td><code>Hash.php</code></td>
+      <td>Генератор строковых хешей.</td>
+    </tr>
+    <tr>
+      <td><code>Uuid.php</code></td>
+      <td>Генератор UUID версии 4.</td>
+    </tr>
+    <tr>
+      <td><code>Token.php</code></td>
+      <td>Генератор токенов.</td>
+    </tr>
+    <tr>
+      <td><code>Email.php</code></td>
+      <td>Проверка email-адресов, фейковых доменов и чтение значения адреса.</td>
+    </tr>
+    <tr>
+      <td><code>Phone.php</code></td>
+      <td>Подготовка телефонных номеров к сохранению и выводу.</td>
+    </tr>
+    <tr>
+      <td><code>Frontend.php</code></td>
+      <td>Фасад helper-слоя для fluent-работы с Twig- и Vite-подходами.</td>
+    </tr>
+    <tr>
+      <td><code>Frontend/Twig.php</code></td>
+      <td>Helper-обёртка над TwigView.</td>
+    </tr>
+    <tr>
+      <td><code>Frontend/Vite.php</code></td>
+      <td>Helper-обёртка над ViteEntry.</td>
+    </tr>
+    <tr>
+      <th colspan="2" scope="colgroup"><strong>DataBase/</strong></th>
+    </tr>
+    <tr>
+      <td><code>PDO.php</code></td>
+      <td>Расширение стандартного PDO дополнительными возможностями.</td>
+    </tr>
+    <tr>
+      <th colspan="2" scope="colgroup"><strong>Lang/</strong></th>
+    </tr>
+    <tr>
+      <td><code>Loc.php</code></td>
+      <td>Загрузка и получение локализованных сообщений.</td>
+    </tr>
+    <tr>
+      <th colspan="2" scope="colgroup"><strong>Mail/</strong></th>
+    </tr>
+    <tr>
+      <td><code>Mail.php</code></td>
+      <td>Формирование и отправка писем.</td>
+    </tr>
+    <tr>
+      <th colspan="2" scope="colgroup"><strong>Queue/</strong></th>
+    </tr>
+    <tr>
+      <td><code>RabbitMQ.php</code></td>
+      <td>Работа с очередями RabbitMQ.</td>
+    </tr>
+    <tr>
+      <th colspan="2" scope="colgroup"><strong>Storage/</strong></th>
+    </tr>
+    <tr>
+      <td><code>Directory.php</code></td>
+      <td>Работа с директориями.</td>
+    </tr>
+    <tr>
+      <td><code>File.php</code></td>
+      <td>Работа с файлами.</td>
+    </tr>
+    <tr>
+      <td><code>Image.php</code></td>
+      <td>Работа с изображениями.</td>
+    </tr>
+    <tr>
+      <td><code>Redis.php</code></td>
+      <td>Работа с данными Redis.</td>
+    </tr>
+    <tr>
+      <th colspan="2" scope="colgroup"><strong>Frontend/</strong></th>
+    </tr>
+    <tr>
+      <td><code>Path.php</code></td>
+      <td>Формирование полного и относительного путей к frontend-исходникам и каталогу сборки.</td>
+    </tr>
+    <tr>
+      <td><code>ManifestJson.php</code></td>
+      <td>Формирование пути к файлу <code>.vite/manifest.json</code> в каталоге сборки.</td>
+    </tr>
+    <tr>
+      <td><code>TwigView.php</code></td>
+      <td>
+        Рендеринг Twig-шаблонов из одного или нескольких source-каталогов frontend с кешированием в
+        <code>www/cache/</code>.
+      </td>
+    </tr>
+    <tr>
+      <td><code>ViteEntry.php</code></td>
+      <td>
+        Генерация preload/CSS/JS-тегов по manifest и выдача mount/state для Vite entry-приложений из одного или
+        нескольких source-каталогов frontend.
+      </td>
+    </tr>
+    <tr>
+      <th colspan="2" scope="colgroup"><strong>Module/</strong></th>
+    </tr>
+    <tr>
+      <td><code>Module.php</code></td>
+      <td>Инициализация списка модулей и подключение их системных файлов.</td>
+    </tr>
+    <tr>
+      <th colspan="2" scope="colgroup"><strong>Прочее</strong></th>
+    </tr>
+    <tr>
+      <td><code>index.php</code></td>
+      <td>Точка входа приложения и инициализация окружения.</td>
+    </tr>
+    <tr>
+      <td><code>constants.php</code></td>
+      <td>Глобальные константы приложения.</td>
+    </tr>
+    <tr>
+      <td><code>functions.php</code></td>
+      <td>Подключение базовых и вспомогательных функций из <code>functions/</code>.</td>
+    </tr>
+    <tr>
+      <td><code>functions/</code></td>
+      <td>Набор базовых и вспомогательных функций.</td>
+    </tr>
+    <tr>
+      <td><code>routes.php</code></td>
+      <td>
+        Объявление системных Web- и API-маршрутов, а также подключение файлов <code>www/routes/api.php</code> и
+        <code>www/routes/web.php</code>.
+      </td>
+    </tr>
+    <tr>
+      <td><code>composer.json</code></td>
+      <td>
+        Composer-файл ядра с runtime-зависимостями. Подключается корневым <code>composer.json</code> через
+        <code>wikimedia/composer-merge-plugin</code>.
+      </td>
+    </tr>
+    <tr>
+      <td><code>package.json</code></td>
+      <td>
+        npm-файл ядра с runtime-зависимостями frontend. Подключается корневым <code>package.json</code> через
+        workspaces.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Каталог www/config/</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Объект</th>
+      <th>Назначение</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>app.php</code></td>
+      <td>Базовые параметры приложения и правила автозагрузки классов.</td>
+    </tr>
+    <tr>
+      <td><code>database.php</code></td>
+      <td>Настройки и параметры подключения к базе данных.</td>
+    </tr>
+    <tr>
+      <td><code>mail.php</code></td>
+      <td>Параметры отправки электронной почты.</td>
+    </tr>
+    <tr>
+      <td><code>storage.php</code></td>
+      <td>Параметры локального файлового хранилища и Redis-сервера.</td>
+    </tr>
+    <tr>
+      <td><code>queue.php</code></td>
+      <td>Параметры подключения к RabbitMQ-серверу.</td>
+    </tr>
+    <tr>
+      <td><code>frontend.json</code></td>
+      <td>Параметры frontend-слоя: source-каталоги, каталог сборки и Vite-алиасы.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Каталог www/routes/</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Объект</th>
+      <th>Назначение</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>api.php</code></td>
+      <td>Объявление API-маршрутов.</td>
+    </tr>
+    <tr>
+      <td><code>web.php</code></td>
+      <td>Объявление Web-маршрутов.</td>
+    </tr>
+  </tbody>
+</table>

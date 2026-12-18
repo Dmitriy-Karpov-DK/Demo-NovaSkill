@@ -1,0 +1,326 @@
+<h1>RabbitMQ</h1>
+<p>
+  <code>Medusa\Queue\RabbitMQ</code> используется для отправки и обработки сообщений через RabbitMQ-сервер.
+</p>
+
+<h2>Инициализация класса</h2>
+<p>
+  Если в конфигурации включён параметр <code>BOOTSTRAP_RMQ_AUTOCONNECT</code>, объект RabbitMQ уже доступен в глобальной
+  переменной <code>$RMQ</code>.
+</p>
+<p>
+  Для отдельного CLI-скрипта или воркера итоговый флаг автоподключения также можно переопределить служебной
+  PHP-константой <code>BOOTSTRAP_OVERRIDE_RMQ_AUTOCONNECT</code> до подключения <code>www/medusa/index.php</code>. Если
+  такая константа определена, она имеет приоритет над параметром конфигурации <code>BOOTSTRAP_RMQ_AUTOCONNECT</code>.
+</p>
+<pre><code class="language-php">/** @var Medusa\Queue\RabbitMQ $RMQ */
+
+global $RMQ;</code></pre>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    При создании объекта соединение с RabbitMQ и AMQP-канал открываются сразу в конструкторе. Если сервер недоступен,
+    ошибка возникнет уже на этапе инициализации объекта.
+  </p>
+</aside>
+
+<h2>Объявление очереди</h2>
+<p>
+  Метод <code>$RMQ->declare($queue = '', $passive = false, $durable = false, $exclusive = false, $autoDelete = false,
+    $arguments = [])</code> объявляет очередь через RabbitMQ и возвращает имя объявленной очереди.
+</p>
+<ul>
+  <li><code>$queue</code> — имя очереди; если передана пустая строка, RabbitMQ сгенерирует имя очереди сам;</li>
+  <li><code>$passive</code> — если <code>true</code>, RabbitMQ только проверяет существование очереди и не создаёт её;
+  </li>
+  <li><code>$durable</code> — если <code>true</code>, очередь сохраняется после перезапуска RabbitMQ;</li>
+  <li><code>$exclusive</code> — если <code>true</code>, очередь доступна только текущему соединению и удаляется при
+    закрытии этого соединения;</li>
+  <li><code>$autoDelete</code> — если <code>true</code>, очередь удаляется после отключения последнего consumer-а;</li>
+  <li><code>$arguments</code> — дополнительные AMQP-аргументы очереди в виде <code>array</code> или
+    <code>AMQPTable</code>;
+  </li>
+</ul>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    При <code>$passive = true</code> проверка отсутствующей очереди завершится AMQP-ошибкой, а RabbitMQ закроет текущий
+    канал. Для дальнейшей работы после такой ошибки нужно создать новый экземпляр <code>Medusa\Queue\RabbitMQ</code>.
+  </p>
+  <p>
+    Повторное объявление существующей очереди безопасно только при совпадении параметров <code>$durable</code>,
+    <code>$exclusive</code>, <code>$autoDelete</code> и <code>$arguments</code>. Если параметры отличаются, RabbitMQ
+    закроет канал с ошибкой.
+  </p>
+</aside>
+<aside data-callout="tip">
+  <strong>Для справки</strong>
+  <p>
+    По умолчанию объявляется непостоянная очередь: <code>$durable = false</code> и <code>$autoDelete = false</code>. Для
+    временных reply-очередей обычно используют пустое имя очереди, <code>$exclusive = true</code> и <code>$autoDelete =
+      true</code>.
+  </p>
+  <p>
+    Для <code>$arguments</code> можно передать данные в <code>AMQPTable</code>:
+  </p>
+  <pre><code class="language-php">$arguments = new PhpAmqpLib\Wire\AMQPTable([
+    'x-message-ttl' => 60000,
+]);
+
+$RMQ->declare('queue', arguments: $arguments);</code></pre>
+  <p>
+    Если передаётся обычный массив в <code>$arguments</code>, значения должны быть указаны в typed-формате <code>['I',
+      60000]</code>:
+  </p>
+  <pre><code class="language-php">$RMQ->declare('queue', arguments: [
+    'x-message-ttl' => ['I', 60000],
+]);</code></pre>
+</aside>
+
+<h2>Отправка сообщения</h2>
+<p>
+  Метод <code>$RMQ->publish($queue, $payload, $props = [], $exchange = '', $mandatory = false)</code> публикует
+  JSON-сообщение в RabbitMQ и возвращает текущий объект.
+</p>
+<ul>
+  <li><code>$queue</code> — имя очереди, в которую будет опубликовано сообщение;</li>
+  <li><code>$payload</code> — тело сообщения в виде массива;</li>
+  <li><code>$props</code> — свойства сообщения;</li>
+  <li><code>$exchange</code> — имя exchange; пустая строка означает default exchange;</li>
+  <li><code>$mandatory</code> — если <code>true</code>, RabbitMQ должен вернуть unroutable-сообщение отправителю.</li>
+</ul>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    При ошибке сериализации тела сообщения метод выбросит <code>RuntimeException</code> с текстом <code>RabbitMQ payload
+      encode error: {message}</code>.
+  </p>
+</aside>
+<aside data-callout="tip">
+  <strong>Для справки</strong>
+  <p>
+    <code>$props</code> использует только поддерживаемые свойства: <code>content_type</code>,
+    <code>content_encoding</code>, <code>application_headers</code>, <code>delivery_mode</code>, <code>priority</code>,
+    <code>correlation_id</code>, <code>reply_to</code>, <code>expiration</code>, <code>message_id</code>,
+    <code>timestamp</code>, <code>type</code>, <code>user_id</code>, <code>app_id</code> и <code>cluster_id</code>.
+    Неизвестные ключи игнорируются.
+  </p>
+</aside>
+<pre><code class="language-php">$RMQ->declare('queue');
+
+$RMQ->publish('queue', ['id' => 1, 'text' => 'Welcome!'], [
+    'delivery_mode' => PhpAmqpLib\Message\AMQPMessage::DELIVERY_MODE_PERSISTENT,
+]);</code></pre>
+
+<h2>Настройка QoS</h2>
+<p>
+  Метод <code>$RMQ->qos($prefetchSize = 0, $prefetchCount = 1, $global = false)</code> задаёт параметры доставки
+  сообщений для consumer-а.
+</p>
+<ul>
+  <li><code>$prefetchSize</code> — лимит размера неподтверждённых сообщений в байтах; значение <code>0</code> означает
+    без лимита;</li>
+  <li><code>$prefetchCount</code> — лимит количества неподтверждённых сообщений; значение <code>1</code> обрабатывает
+    сообщения по одному;</li>
+  <li><code>$global</code> — если <code>false</code>, RabbitMQ применяет лимит отдельно к каждому новому consumer-у на
+    канале; если <code>true</code>, лимит применяется к каналу.</li>
+</ul>
+
+<h2>Получение сообщений</h2>
+<p>
+  Метод <code>$RMQ->consume($queue, $handler, $exclusive = false)</code> регистрирует consumer для очереди и
+  возвращает его consumer tag.
+</p>
+<ul>
+  <li><code>$queue</code> — имя очереди, из которой consumer будет получать сообщения;</li>
+  <li>
+    <code>$handler</code> — callback-обработчик, который получает массив payload и объект
+    <code>PhpAmqpLib\Message\AMQPMessage</code>; при возвращении <code>true</code> сообщение удаляется из очереди, при
+    возвращении <code>false</code> возвращается обратно в очередь, а при возвращении <code>null</code> обёртка не
+    вызывает <code>ack</code>/<code>nack</code>;
+  </li>
+  <li><code>$exclusive</code> — если <code>true</code>, RabbitMQ регистрирует exclusive consumer и не допускает других
+    consumer-ов к этой очереди на время его работы.</li>
+</ul>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    При пустом имени очереди метод выбросит <code>InvalidArgumentException</code> с текстом <code>Queue name is
+      empty</code>.
+  </p>
+  <p>
+    При ошибке десериализации тела сообщения метод запишет в лог <code>UnexpectedValueException</code> с текстом
+    <code>RabbitMQ payload decode error: {message}</code>, затем отбросит сообщение с очереди.
+  </p>
+  <p>
+    Если обработчик вручную вызывает <code>$msg->ack()</code> или <code>$msg->nack()</code>, он должен вернуть
+    <code>null</code>, чтобы обёртка не отправляла повторное подтверждение по тому же сообщению.
+  </p>
+  <p>
+    Если обработчик вернёт <code>null</code> и не подтвердит сообщение вручную, сообщение останется неподтверждённым.
+    При включённом <code>qos()</code> это может остановить доставку следующих сообщений этому consumer-у.
+  </p>
+</aside>
+<h3>Подготовка PHP-скрипта для прослушивания очереди</h3>
+<p>
+  В примерах ниже используется каталог <code>www/app/</code> как пример пользовательского каталога. При другой настройке
+  автозагрузчика путь к пользовательским воркерам будет отличаться.
+</p>
+<pre><code class="language-php">define('BOOTSTRAP_OVERRIDE_PDO_AUTOCONNECT', false);
+define('BOOTSTRAP_OVERRIDE_REDIS_AUTOCONNECT', false);
+define('BOOTSTRAP_OVERRIDE_RMQ_AUTOCONNECT', true);
+
+require_once __DIR__ . '/../../../medusa/index.php';
+
+global $RMQ;
+
+$RMQ->declare('queue');
+$RMQ->qos();
+
+$RMQ->consume('queue', function (array $payload, PhpAmqpLib\Message\AMQPMessage $msg): bool {
+    echo $payload['text'] . PHP_EOL;
+
+    return true;
+});
+
+while (true) {
+    $RMQ->wait();
+}</code></pre>
+
+<h2>Отмена consumer-а</h2>
+<p>
+  Метод <code>$RMQ->cancel($consumerTag, $nowait = false)</code> отменяет зарегистрированный consumer на текущем
+  канале.
+</p>
+<ul>
+  <li><code>$consumerTag</code> — consumer tag, полученный из <code>$RMQ->consume()</code>;</li>
+  <li><code>$nowait</code> — если <code>true</code>, метод не ждёт подтверждения <code>basic.cancel-ok</code> от
+    RabbitMQ.</li>
+</ul>
+<pre><code class="language-php">$RMQ->declare('queue');
+
+$consumerTag = $RMQ->consume('queue', function (array $payload): bool {
+    // ...
+
+    return true;
+});
+
+$RMQ->cancel($consumerTag);</code></pre>
+
+<h2>Обработка зарегистрированного consumer-а</h2>
+<p>
+  Метод <code>$RMQ->tick()</code> выполняет один неблокирующий шаг обработки активного consumer-а и завершает работу.
+</p>
+<p>
+  Метод <code>$RMQ->wait($timeout = 0)</code> ждёт одно событие от RabbitMQ и передаёт сообщение зарегистрированному
+  consumer-у.
+</p>
+<ul>
+  <li><code>$timeout</code> — таймаут ожидания сообщения в секундах.</li>
+</ul>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Значение <code>0</code> означает блокирующее ожидание без ограничения времени.
+  </p>
+</aside>
+<pre><code class="language-php">$RMQ->tick();</code></pre>
+<pre><code class="language-php">try {
+    $RMQ->wait(1);
+} catch (PhpAmqpLib\Exception\AMQPTimeoutException $exception) {
+    echo 'Нет новых сообщений' . PHP_EOL;
+}</code></pre>
+
+<h2>Добавление задачи для прослушивания очереди</h2>
+<p>
+  Для запуска воркера через cron можно добавить строку в <code>.docker/etc/crontab</code> и использовать <code>flock
+    -n</code>, например:
+</p>
+<pre><code class="language-plaintext">*/1 * * * * www-data flock -n /tmp/rmq-worker.lock /usr/local/bin/php /var/www/html/app/cli/queue/rmq_worker.php >> /var/log/cron.log 2>&1</code></pre>
+<p>
+  В этом примере <code>flock -n /tmp/rmq-worker.lock</code> не позволит запустить дублирующую копию воркера, если
+  предыдущий процесс всё ещё работает. Если процесс завершится или упадёт, cron запустит его заново при следующем
+  срабатывании расписания.
+</p>
+<aside data-callout="tip">
+  <strong>Подсказка</strong>
+  <p>
+    Если потребуется запустить несколько копий одного и того же воркера, используйте отдельную строку запуска и
+    отдельный lock-файл для каждой копии.
+  </p>
+  <pre><code class="language-plaintext">*/1 * * * * www-data flock -n /tmp/rmq-worker-1.lock /usr/local/bin/php /var/www/html/app/cli/queue/rmq_worker.php >> /var/log/cron.log 2>&1</code></pre>
+  <pre><code class="language-plaintext">*/1 * * * * www-data flock -n /tmp/rmq-worker-2.lock /usr/local/bin/php /var/www/html/app/cli/queue/rmq_worker.php >> /var/log/cron.log 2>&1</code></pre>
+</aside>
+
+<h2>Подтверждение обработки сообщения</h2>
+<p>Если callback возвращает <code>true</code>, сообщение подтверждается и удаляется из очереди.</p>
+<pre><code class="language-php">$RMQ->declare('queue');
+$RMQ->qos();
+
+$RMQ->consume('queue', function (array $payload): bool {
+    // ...
+
+    return true;
+});
+
+while (true) {
+    $RMQ->wait();
+}</code></pre>
+
+<h2>Повторная постановка сообщения в очередь</h2>
+<p>
+  Если callback возвращает <code>false</code>, сообщение считается необработанным и возвращается в очередь для повторной
+  обработки.
+</p>
+<pre><code class="language-php">$RMQ->declare('queue');
+$RMQ->qos();
+
+$RMQ->consume('queue', function (array $payload): bool {
+    // ...
+
+    return false;
+});
+
+while (true) {
+    $RMQ->wait();
+}</code></pre>
+
+<h2>Ошибка обработки</h2>
+<p>
+  Если во время обработки callback выбрасывает исключение или тело сообщения не удалось декодировать, ошибка логируется,
+  а сообщение отбрасывается из очереди.
+</p>
+<pre><code class="language-php">$RMQ->declare('queue');
+$RMQ->qos();
+
+$RMQ->consume('queue', function (array $payload): bool {
+    throw new Exception('Очередь недоступна');
+});
+
+while (true) {
+    $RMQ->wait();
+}</code></pre>
+
+<h2>Ручное подтверждение сообщения</h2>
+<p>
+  Если нужно управлять подтверждением вручную, используйте объект <code>AMQPMessage</code> во втором аргументе
+  callback-а и возвращайте <code>null</code>.
+</p>
+<pre><code class="language-php">$RMQ->declare('queue');
+$RMQ->qos();
+
+$RMQ->consume('queue', function (array $payload, PhpAmqpLib\Message\AMQPMessage $msg) {
+    if (!empty($payload['skip'])) {
+        $msg->nack(false, false);
+
+        return null;
+    }
+
+    $msg->ack(false);
+
+    return null;
+});
+
+while (true) {
+    $RMQ->wait();
+}</code></pre>

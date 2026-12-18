@@ -1,0 +1,100 @@
+<h1>TwigView</h1>
+<p>
+  <code>Medusa\Frontend\TwigView</code> отвечает за серверный рендер Twig-шаблонов.
+</p>
+
+<h2>Инициализация класса</h2>
+<p>
+  В рамках HTTP-запроса класс инициализируется автоматически при загрузке приложения:
+  <code>Medusa\Frontend\TwigView::addSrcPath(Medusa\Frontend\Path $srcPath)</code> и
+  <code>Medusa\Frontend\TwigView::setEntries(array $entries)</code>. В методы передаются source-путь из
+  <code>src[].path</code> и список имён Twig-файлов из <code>src[].twig.entries</code> файла
+  <code>www/config/frontend.json</code>.
+</p>
+
+<h2>Выбор frontend-сущности</h2>
+<p>
+  Для работы с Twig используется фабричный метод <code>Medusa\Frontend\TwigView::from($entity)</code>, где
+  <code>$entity</code> — имя каталога внутри одного из зарегистрированных source-путей frontend:
+</p>
+<pre><code class="language-php">use Medusa\Frontend;
+
+$twigView = Frontend\TwigView::from('themes');</code></pre>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Каталог, переданный в <code>$entity</code>, должен существовать хотя бы в одном зарегистрированном source-каталоге
+    frontend, например, внутри <code>www/frontend/</code> или другого пути из <code>src[].path</code>.
+  </p>
+</aside>
+<aside data-callout="tip">
+  <strong>Для справки</strong>
+  <p>
+    При штатном <code>src[].path</code> значение <code>themes</code> будет соответствовать каталогу
+    <code>www/frontend/themes/</code>.
+  </p>
+</aside>
+
+<h2>Рендер шаблона</h2>
+<p>
+  Рендер выполняется методом <code>$twigView->render($name, $data = [])</code>, где <code>$name</code> — имя каталога
+  внутри зарегистрированного source-каталога frontend, например, внутри <code>www/frontend/{entity}/</code>, а
+  <code>$data</code> — контекст Twig:
+</p>
+<pre><code class="language-php">$result = $twigView->render('default', [
+    'lang' => 'ru',
+    'title' => 'Приветствие',
+    'content' => "<h1>Добро пожаловать!</h1>\n\t<p>Это страница приветствия!</p>",
+]);
+
+$html = $result->html;</code></pre>
+<p>
+  Метод <code>render()</code> возвращает объект с полем <code>html</code>. В этом поле находится готовая HTML-строка
+  отрендеренного Twig-шаблона.
+</p>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Каталог, переданный в <code>$name</code>, должен существовать хотя бы в одном зарегистрированном source-каталоге
+    frontend, например, внутри <code>www/frontend/{entity}/</code> или другого пути из <code>src[].path</code>.
+  </p>
+</aside>
+<aside data-callout="tip">
+  <strong>Для справки</strong>
+  <p>
+    Порядок поиска Twig-файлов внутри каталога <code>www/frontend/{entity}/{name}/</code> задаётся в
+    <code>src[].twig.entries</code>. Значения указываются в порядке приоритета. В штатной конфигурации список содержит
+    <code>index.html.twig</code>, <code>index.html</code>, <code>template.html.twig</code>, <code>template.html</code>,
+    <code>view.html.twig</code> и <code>view.html</code>.
+  </p>
+  <p>
+    Из примера значение <code>default</code> для <code>$name</code> соответствует пути
+    <code>www/frontend/themes/default/</code>.
+  </p>
+  <p>
+    При рендере используются кешированные compiled-шаблоны Twig в каталоге <code>www/cache/</code>.
+  </p>
+</aside>
+<p>
+  Пример содержимого файла <code>www/frontend/themes/default/index.html.twig</code>:
+</p>
+<pre><code class="language-html"><!doctype html>
+<html lang="{{ lang | default('en') }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title | default('Page') }}</title>
+</head>
+<body>
+  {{ content | raw }}
+</body>
+</html></code></pre>
+
+<h2>Имена Twig-файлов</h2>
+<p>
+  Список имён Twig-файлов задаётся в <code>src[].twig.entries</code> файла <code>www/config/frontend.json</code>.
+  Значения указываются в порядке приоритета. Имена должны соответствовать файлам внутри рендеримого блока.
+</p>
+<p>
+  Список регистрируется методом <code>Medusa\Frontend\TwigView::setEntries(array $entries)</code>.
+</p>

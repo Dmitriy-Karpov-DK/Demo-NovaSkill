@@ -1,0 +1,12 @@
+/.idea/
+/.volumes/
+/.env
+/www/.env
+/www/.installed
+/www/vendor/
+/www/node_modules/
+/www/dist/
+/www/build/
+/www/cache/
+/www/storage/
+/www/logs/

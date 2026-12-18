@@ -1,0 +1,28 @@
+<h1>Twig-шаблон</h1>
+<p>
+  Twig-шаблон — это итоговый HTML-каркас страницы.
+</p>
+
+<h2>Имя Twig-файла</h2>
+<p>
+  Имена Twig-файлов задаются в <code>src[].twig.entries</code> файла <code>www/config/frontend.json</code>. Значения
+  указываются в порядке приоритета. В штатной конфигурации список содержит <code>index.html.twig</code>,
+  <code>index.html</code>, <code>template.html.twig</code>, <code>template.html</code>, <code>view.html.twig</code> и
+  <code>view.html</code>. Подключение файла и передача контекста выполняются на стороне backend.
+</p>
+
+<h2>Типовая структура шаблона</h2>
+<p>
+  В шаблоне обычно используются секции для HTML-атрибутов, head и body:
+</p>
+<pre><code class="language-html"><!doctype html>
+<html lang="{{ lang | default('en') }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title | default('Page') }}</title>
+</head>
+<body>
+  {{ content | raw }}
+</body>
+</html></code></pre>

@@ -1,0 +1,1 @@
+import '../medusa/style.css';

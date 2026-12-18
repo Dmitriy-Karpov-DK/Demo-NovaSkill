@@ -1,0 +1,12 @@
+<h1>convert_datetime_to_local</h1>
+<p>
+  Функция <code>convert_datetime_to_local($date)</code> переводит строку в формат <code>Y-m-d\TH:i:s.u\Z</code>. Суффикс
+  <code>Z</code> в текущей реализации добавляется как литерал в итоговую строку.
+</p>
+
+<h2>Пример</h2>
+<p><strong>Код/Результат:</strong></p>
+<pre><code class="language-php">$localDateTime = convert_datetime_to_local('2026-03-28 12:37:58');
+
+echo $localDateTime;</code></pre>
+<pre><code class="language-plaintext">2026-03-28T12:37:58.000000Z</code></pre>

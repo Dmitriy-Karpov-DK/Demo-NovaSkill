@@ -1,0 +1,24 @@
+<h1>Генерация токена</h1>
+<p>
+  <code>Medusa\Helpers\Token</code> генерирует криптостойкие токены длиной <code>32</code>, <code>64</code>,
+  <code>128</code> или <code>256</code> символов.
+</p>
+
+<h2>Инициализация</h2>
+<p>Создайте экземпляр класса и передайте длину токена:</p>
+<pre><code class="language-php">use Medusa\Helpers\Token;
+
+$token = new Token(128);</code></pre>
+<aside data-callout="tip">
+  <strong>Подсказка</strong>
+  <p>
+    Если передать недопустимую длину, будет использовано значение по умолчанию: <code>32</code> символа.
+  </p>
+</aside>
+
+<h2>Генерация токена</h2>
+<p><strong>Код/Результат:</strong></p>
+<pre><code class="language-php">$accessToken = $token->generate();
+
+echo $accessToken;</code></pre>
+<pre><code class="language-plaintext">b4cc5f3233561738a90d43736d4901e19a4d1bf49e8585420bae307e9afb99353fe3f0774923c9811a1b57e837eb7814a01035823f509e12b7f8bc4458cd611b</code></pre>

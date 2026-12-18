@@ -1,0 +1,17 @@
+{
+  "src": [
+    {
+      "path": "/modules/intro/frontend",
+      "twig": {
+        "entries": [
+          "index.html.twig"
+        ]
+      },
+      "vite": {
+        "entries": [
+          "entry.js"
+        ]
+      }
+    }
+  ]
+}

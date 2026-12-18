@@ -1,0 +1,45 @@
+<h1>Cron</h1>
+<p>
+  В фреймворке Medusa cron-задачи настраиваются на уровне Docker-окружения: расписание задаётся в файле
+  <code>.docker/etc/crontab</code>, а служба <code>cron</code> запускается внутри контейнера <code>web</code>.
+</p>
+
+<h2>Добавление задачи</h2>
+<p>
+  Откройте файл <code>.docker/etc/crontab</code> и добавьте задачу в формате классического <code>crontab</code>,
+  например:
+</p>
+<pre><code class="language-plaintext">*/10 * * * * www-data /usr/local/bin/php /var/www/html/app/cli/cron/check_mails.php >> /var/log/cron.log 2>&1</code></pre>
+
+<h2>Подготовка PHP-скрипта</h2>
+<p>
+  В примере ниже используется каталог <code>www/app/</code> как пример пользовательского каталога. При другой настройке
+  автозагрузчика путь к пользовательским CLI-скриптам будет отличаться.
+</p>
+<pre><code class="language-php">require_once __DIR__ . '/../../../medusa/index.php';
+
+use Medusa\Mail\Mail;
+
+$mail = new Mail('vadim.valeev@mail.ru', 'Cron check', 'Задача выполнена');
+$mail->send();</code></pre>
+<aside data-callout="tip">
+  <strong>Для справки</strong>
+  <p>
+    В CLI-скриптах после подключения <code>www/medusa/index.php</code> не создаются глобальные объекты
+    <code>$SERVER</code> и <code>$REQUEST</code>.
+  </p>
+</aside>
+
+<h2>Применение изменений</h2>
+<p>
+  После каждого изменения файла <code>.docker/etc/crontab</code> не забывайте пересобирать контейнер, так как crontab
+  регистрируется на этапе сборки образа:
+</p>
+<pre><code class="language-bash">docker compose up -d --build</code></pre>
+<aside data-callout="tip">
+  <strong>Совет</strong>
+  <p>
+    По умолчанию файл <code>.docker/etc/crontab</code> пустой. Заполняйте его только в проектах, где действительно нужны
+    фоновые задачи.
+  </p>
+</aside>

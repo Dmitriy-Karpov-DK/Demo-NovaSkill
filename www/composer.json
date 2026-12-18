@@ -1,0 +1,21 @@
+{
+    "name": "framework/medusa",
+    "type": "project",
+    "extra": {
+        "merge-plugin": {
+            "include": [
+                "medusa/composer.json",
+                "modules/*/composer.json"
+            ]
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "wikimedia/composer-merge-plugin": true
+        },
+        "sort-packages": true
+    },
+    "require-dev": {
+        "wikimedia/composer-merge-plugin": "^2.1"
+    }
+}

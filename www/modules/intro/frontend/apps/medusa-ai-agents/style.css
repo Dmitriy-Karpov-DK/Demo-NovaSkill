@@ -1,0 +1,263 @@
+.ai-agents {
+    padding: 48px 0 72px;
+}
+
+.ai-agents-shell {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(28px, 5vw, 54px);
+    border-radius: 34px;
+    background: linear-gradient(125deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035) 46%, rgba(142, 91, 255, 0.09)),
+    rgba(20, 10, 27, 0.7);
+}
+
+.ai-agents-shell::before {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(112deg, rgba(255, 255, 255, 0.07), transparent 28%);
+    content: "";
+}
+
+.ai-agents-intro {
+    max-width: 760px;
+}
+
+.ai-agents-eyebrow,
+.agent-journey-head,
+.agent-journey-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #ffd8f0;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.ai-agents-eyebrow {
+    padding: 9px 12px;
+    border: 1px solid rgba(255, 154, 220, 0.34);
+    border-radius: 999px;
+    background: rgba(255, 93, 188, 0.08);
+}
+
+.ai-agents-eyebrow-mark,
+.agent-journey-spark {
+    color: var(--pink);
+    font-size: 16px;
+    line-height: 1;
+}
+
+.ai-agents-intro h2 {
+    margin: 20px 0 0;
+    font-size: clamp(36px, 5vw, 66px);
+    line-height: 0.96;
+    letter-spacing: -0.06em;
+}
+
+.ai-agents-intro h2 span {
+    color: transparent;
+    background: linear-gradient(98deg, #fff 4%, #ffc6e9 38%, #ff67c2 68%, #a78bff);
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+.ai-agents-intro > p {
+    max-width: 690px;
+    margin: 20px 0 0;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1.68;
+}
+
+.agent-journey {
+    margin-top: 42px;
+}
+
+.agent-journey-head {
+    color: #f0d3ff;
+}
+
+.agent-journey-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.agent-journey-step {
+    position: relative;
+    overflow: hidden;
+    padding: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 22px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.105), rgba(255, 255, 255, 0.035));
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.agent-journey-step::after {
+    position: absolute;
+    width: 210px;
+    height: 210px;
+    top: -122px;
+    right: -112px;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 50%;
+    content: "";
+}
+
+.agent-journey-step:nth-child(2) {
+    background: linear-gradient(145deg, rgba(255, 93, 188, 0.18), rgba(255, 255, 255, 0.045));
+}
+
+.agent-journey-step:nth-child(3) {
+    background: linear-gradient(145deg, rgba(143, 92, 255, 0.22), rgba(255, 255, 255, 0.05));
+}
+
+.agent-journey-content {
+    position: relative;
+    z-index: 1;
+}
+
+.agent-journey-step-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 17px;
+}
+
+.agent-journey-icon {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    place-items: center;
+    border: 1px solid rgba(255, 209, 235, 0.45);
+    border-radius: 15px;
+    background: rgba(255, 93, 188, 0.14);
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.14), 0 8px 22px rgba(255, 93, 188, 0.12);
+    color: #ffd7ed;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.agent-journey-step:nth-child(2) .agent-journey-icon {
+    border-color: rgba(255, 194, 228, 0.5);
+    background: rgba(255, 93, 188, 0.2);
+    color: #ffb4df;
+}
+
+.agent-journey-step:nth-child(3) .agent-journey-icon {
+    border-color: rgba(221, 208, 255, 0.55);
+    background: rgba(143, 92, 255, 0.18);
+    color: #d3c5ff;
+}
+
+.agent-journey-label {
+    color: #f7d9ed;
+    font-size: 10px;
+}
+
+.agent-journey-step h3 {
+    margin: 4px 0 0;
+    font-size: 23px;
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+}
+
+.agent-journey-step p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.ai-agents-benefits {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 22px;
+    background: rgba(6, 3, 10, 0.27);
+}
+
+.ai-agents-benefit {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-height: 142px;
+    padding: 25px 22px;
+}
+
+.ai-agents-benefit:not(:first-child) {
+    border-left: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.ai-agents-benefit-mark {
+    width: 9px;
+    height: 9px;
+    flex: 0 0 9px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: #ff77c8;
+    box-shadow: 0 0 0 6px rgba(255, 93, 188, 0.12), 0 0 18px rgba(255, 93, 188, 0.65);
+}
+
+.ai-agents-benefit:nth-child(2) .ai-agents-benefit-mark {
+    background: #c8b4ff;
+    box-shadow: 0 0 0 6px rgba(181, 144, 255, 0.12), 0 0 18px rgba(181, 144, 255, 0.65);
+}
+
+.ai-agents-benefit:nth-child(3) .ai-agents-benefit-mark {
+    background: #ffd0eb;
+    box-shadow: 0 0 0 6px rgba(255, 180, 222, 0.12), 0 0 18px rgba(255, 180, 222, 0.65);
+}
+
+.ai-agents-benefit h3 {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+}
+
+.ai-agents-benefit p {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.58;
+}
+
+@media (max-width: 840px) {
+    .agent-journey-steps,
+    .ai-agents-benefits {
+        grid-template-columns: 1fr;
+    }
+
+    .ai-agents-benefit:not(:first-child) {
+        border-top: 1px solid rgba(255, 255, 255, 0.11);
+        border-left: 0;
+    }
+}
+
+@media (max-width: 620px) {
+    .ai-agents {
+        padding-top: 34px;
+    }
+}
+
+@media (max-width: 500px) {
+    .ai-agents-shell {
+        padding: 26px 18px;
+        border-radius: 26px;
+    }
+
+    .agent-journey {
+        margin-top: 32px;
+    }
+}

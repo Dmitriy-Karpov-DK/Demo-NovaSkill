@@ -1,0 +1,24 @@
+<h1>Shared-алиасы</h1>
+<p>
+  Shared-алиасы используются для коротких и стабильных импортов общих frontend-файлов без привязки к относительным путям
+  вида <code>../../</code>.
+</p>
+
+<h2>Список алиасов</h2>
+
+<h3>Shared-каталог</h3>
+<p>
+  В штатной конфигурации <code>@shared</code> задан в <code>www/config/frontend.json</code> и указывает на
+  <code>/frontend/_shared/</code>. Поэтому к переиспользуемым файлам из <code>www/frontend/_shared/</code> можно
+  обращаться через алиас:
+</p>
+<pre><code class="language-javascript">import '@shared/css/reset.css';
+import {mount} from '@shared/js/mount';
+import {state} from '@shared/js/state';</code></pre>
+<aside data-callout="tip">
+  <strong>Для справки</strong>
+  <p>
+    Алиасы для Vite задаются в объекте <code>vite.alias</code> файла <code>www/config/frontend.json</code> и применяются
+    только в исходниках frontend-слоя.
+  </p>
+</aside>

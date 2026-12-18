@@ -1,0 +1,17 @@
+{
+  "src": [
+    {
+      "path": "/modules/marketplace/frontend",
+      "twig": {
+        "entries": [
+          "index.twig"
+        ]
+      },
+      "vite": {
+        "entries": [
+          "entry.js"
+        ]
+      }
+    }
+  ]
+}

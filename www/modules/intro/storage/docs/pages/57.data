@@ -1,0 +1,40 @@
+<h1>array_remove_empty_keys_recursive</h1>
+<p>
+  Функция <code>array_remove_empty_keys_recursive($array)</code> рекурсивно удаляет из массива значения
+  <code>null</code>, пустые строки и пустые массивы. Значения <code>0</code>, <code>false</code> и <code>'0'</code> при
+  этом сохраняются.
+</p>
+<ul>
+  <li><code>$array</code> — массив, с которым будет работать функция.</li>
+</ul>
+
+<h2>Пример</h2>
+<p><strong>Код/Результат:</strong></p>
+<pre><code class="language-php">$source = [
+    'status' => true,
+    'data' => [
+        'message' => 'Success message',
+        'code' => '',
+        'action' => [
+            'url' => '/?success=true',
+            'btn' => null,
+            'info' => [],
+        ],
+    ],
+];
+
+$result = array_remove_empty_keys_recursive($source);
+
+echo print_r($result, true);</code></pre>
+<pre><code class="language-plaintext">Array
+(
+  [status] => 1
+  [data] => Array
+    (
+      [message] => Success message
+      [action] => Array
+        (
+          [url] => /?success=true
+        )
+    )
+)</code></pre>

@@ -1,0 +1,20 @@
+{
+    "name": "framework-medusa",
+    "private": true,
+    "type": "module",
+    "workspaces": [
+        "medusa",
+        "modules/*"
+    ],
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "preview": "vite preview",
+        "build-watch": "vite build --watch --config ./vite.config.js"
+    },
+    "devDependencies": {
+        "@vitejs/plugin-react": "^6.0.2",
+        "@vitejs/plugin-vue": "^6.0.7",
+        "vite": "^8.0.16"
+    }
+}

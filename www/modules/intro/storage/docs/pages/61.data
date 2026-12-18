@@ -1,0 +1,25 @@
+<h1>array_isset</h1>
+<p>
+  Функция <code>array_isset($array, $key)</code> проверяет наличие ключа в массиве по ключу или пути к ключу.
+</p>
+<ul>
+  <li><code>$array</code> — массив, с которым будет работать функция;</li>
+  <li><code>$key</code> — ключ или путь к ключу через точку.</li>
+</ul>
+
+<h2>Пример</h2>
+<p><strong>Код/Результат:</strong></p>
+<pre><code class="language-php">$responseData = [
+    'status' => true,
+    'info' => [
+        'message' => 'Success message',
+        'code' => 200,
+    ],
+];
+
+$messageExists = array_isset($responseData, 'info.message');
+
+if ($messageExists) {
+    echo 'Ключ "info.message" в массиве присутствует';
+}</code></pre>
+<pre><code class="language-plaintext">Ключ "info.message" в массиве присутствует</code></pre>

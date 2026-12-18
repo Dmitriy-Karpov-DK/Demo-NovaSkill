@@ -1,0 +1,4423 @@
+{
+  "schema_version": "1.0.0",
+  "project": "Framework Medusa",
+  "kind": "medusa_api_and_contract_knowledge_base",
+  "agent_contract": {
+    "must_read_for": [
+      "raw_or_manual_implementation_replacement",
+      "signature_lookup",
+      "api_selection",
+      "frontend_contract_lookup"
+    ],
+    "interpretation": {
+      "type": "entry kind; PHP symbols use class, abstract_class, interface, trait, function, or constant; frontend_module is a shared JavaScript contract entry",
+      "fqcn": "PHP class/interface/trait FQCN; for global functions/constants this stores the fully qualified global symbol with leading backslash",
+      "key": "stable identifier for non-PHP entries such as frontend_module",
+      "frontend_module": "shared frontend module/contract entry; not a PHP class or function",
+      "source.path": "framework or shared source used to verify API, signature, or frontend contract",
+      "source.doc": "optional Medusa framework document or closed candidate array explicitly attached to this API; if array, select entries by the actually used method/contract instead of reading all by default; if absent, do not infer a documentation page from class name or source layer",
+      "variable": "bootstrap global variable preferred over constructor when present",
+      "project_usage": "backend/frontend project-code constraints that override generic raw or framework-agnostic habits",
+      "route_action_arguments": "Route/Api action callable contract: first argument is Medusa\\Http\\Request, remaining arguments are URI placeholders only",
+      "non_uri_context_binding": "regular non-CRUD route-local constants may be captured by a route closure with use(...), not added as action/controller parameters",
+      "allowed_or_required_contexts": "any project_usage key ending with _contexts is a closed list of exact contexts; values are not examples and do not authorize adjacent scenarios",
+      "context_tokens": "snake_case string values are controlled context identifiers; match them exactly and do not broaden them as natural-language permission",
+      "default_project_code_api": "project-level API to prefer before direct low-level class access",
+      "created_by": "factory expression that creates this object in project code; prefer it over a constructor",
+      "factory_for": "classes returned by this factory API; not permission to instantiate target classes directly",
+      "direct_constructor_preferred": "false means constructor is not project-preferred; use created_by or factory API instead",
+      "autoconnect_config": "config file that owns the listed bootstrap autoconnect flags",
+      "autoconnect_flag": "BOOTSTRAP_*_AUTOCONNECT flag required for the preferred bootstrap global variable",
+      "cli_override_flag": "CLI-only override for the autoconnect flag; not a project-code connection fallback",
+      "methods": "PHP methods or returned-object methods listed for this API; verify each against source.path or inherited_from",
+      "function": "global PHP function schema; use function.name and function.call_style, not fqcn, when writing the call",
+      "constant": "global PHP constant schema; use constant.name and constant.call_style, not fqcn, when writing the symbol",
+      "class_constants": "class constant schemas listed on the PHP class; use fqcn::name expression, not the raw value string",
+      "value": "literal constant value recorded from source",
+      "value_source": "runtime-derived constant value source; do not hardcode example as a fixed value",
+      "example": "illustrative value or expression only, not a project default unless source/config confirms it",
+      "exports": "JavaScript named exports and returned-object methods for frontend modules",
+      "name": "method/function/constant/export/parameter identifier; PHP parameter names keep '$', JS parameter names do not",
+      "call_style": "method, function, global constant, class constant, or frontend export call/use form",
+      "parameters": "ordered callable arguments; required/default/default_constant describe omission rules and source defaults",
+      "parameters.type": "source parameter type normalized after import/namespace resolution when applicable; mixed records an untyped or intentionally broad parameter; use signature_fragment for exact source syntax",
+      "required": "whether the parameter must be supplied; false means it may be omitted and source default/default_constant behavior applies",
+      "default": "literal default value recorded from source; when default_constant exists, prefer the constant expression for code/examples",
+      "default_constant": "source default is a PHP constant expression, not the JSON literal fallback value",
+      "allowed_constants": "closed list of accepted class constants for this parameter; do not substitute arbitrary strings",
+      "expected_module": "required JavaScript module/export for a function parameter",
+      "import_expression": "exact import form for the expected frontend module when listed",
+      "example_argument": "example variable to pass after importing the expected module; not a new API name",
+      "callback_parameters": "ordered callback arguments supplied by the framework/shared module",
+      "by_reference": "parameter is passed by reference; keep parameter name without '&' and set this flag",
+      "signature_fragment": "literal source-code parameter fragment when modifiers such as '&' are relevant",
+      "returns.type": "source return type normalized after import/namespace resolution when declared; otherwise effective return type recorded for method, function, or frontend export",
+      "returns.declared": "false means source signature has no declared return type; omitted means declaration status is not separately annotated, so verify source.path when distinction matters",
+      "returns.properties": "object fields returned by a method when returns.type is object",
+      "returns.methods": "methods listed on the returned object; use only the listed returned-object method schemas",
+      "inherited_from": "method-level source of inherited method; verify listed inherited source before using the method",
+      "replaces_raw": "forbidden raw-code or manual implementation examples or semantic patterns replaced by this API/contract; empty array does not allow raw fallback",
+      "pattern": "raw-code or semantic anti-pattern example; never copy it as recommended implementation",
+      "preferred_bootstrap_global_expression": "project-code expression for bootstrap global variable access; not a call_style surrogate",
+      "preferred_request_source": "project-code source for Medusa\\Http\\Request; use fallback only when the selected context has no handler argument",
+      "fallback_bootstrap_global_expression": "fallback expression only for the listed API/context when the preferred source is unavailable",
+      "pairs_with_backend_state_output": "compact PHP API cross-reference for state JSON and linked mount HTML; class names alone are not permission, use listed methods and attached source.doc when present",
+      "pairs_with_backend_mount_output": "compact PHP API cross-reference for mount container HTML; class names alone are not permission, use listed methods and attached source.doc when present"
+    },
+    "project_code_rules": {
+      "no_raw_fallback": true,
+      "confirm_api_before_use": true,
+      "prefer_global_variable_when_present": true,
+      "no_generic_wrapper": true,
+      "do_not_instantiate_when_project_usage_forbids_constructor": true
+    }
+  },
+  "api_tools": [
+    {
+      "type": "abstract_class",
+      "fqcn": "Medusa\\Base\\Abstracts\\Response",
+      "source": {
+        "path": "www/medusa/Base/Abstracts/Response.php"
+      },
+      "project_usage": {
+        "do_not_instantiate": true,
+        "use_as_route_controller_or_resource_return_type_hint": true,
+        "route_controller_or_resource_return_must_be_concrete_response": true,
+        "concrete_response_types": [
+          "Medusa\\Http\\Response\\JsonResult",
+          "Medusa\\Http\\Response\\JsonError",
+          "Medusa\\Http\\Response\\Html"
+        ]
+      },
+      "methods": [
+        {
+          "name": "getHeaders",
+          "call_style": "abstract_contract_method",
+          "parameters": [],
+          "returns": {
+            "type": "array"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "get",
+          "call_style": "abstract_contract_method",
+          "parameters": [],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "getCode",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "int"
+          },
+          "replaces_raw": []
+        }
+      ]
+    },
+    {
+      "type": "interface",
+      "fqcn": "Medusa\\Base\\Interfaces\\Resource",
+      "source": {
+        "path": "www/medusa/Base/Interfaces/Resource.php"
+      },
+      "project_usage": {
+        "implementation_methods_return_concrete_response": true,
+        "implemented_by": "resource_controller",
+        "registered_by": [
+          "Medusa\\Http\\Route::resource($name, $resource)",
+          "Medusa\\Http\\Api::resource($name, $resource)"
+        ]
+      },
+      "methods": [
+        {
+          "name": "index",
+          "call_style": "static_resource_method",
+          "parameters": [
+            {
+              "type": "Medusa\\Http\\Request",
+              "name": "$request",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "mixed",
+            "declared": false
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "create",
+          "call_style": "static_resource_method",
+          "parameters": [],
+          "returns": {
+            "type": "mixed",
+            "declared": false
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "store",
+          "call_style": "static_resource_method",
+          "parameters": [
+            {
+              "type": "Medusa\\Http\\Request",
+              "name": "$request",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "mixed",
+            "declared": false
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "show",
+          "call_style": "static_resource_method",
+          "parameters": [
+            {
+              "type": "string|int",
+              "name": "$id",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "mixed",
+            "declared": false
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "edit",
+          "call_style": "static_resource_method",
+          "parameters": [
+            {
+              "type": "string|int",
+              "name": "$id",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "mixed",
+            "declared": false
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "update",
+          "call_style": "static_resource_method",
+          "parameters": [
+            {
+              "type": "Medusa\\Http\\Request",
+              "name": "$request",
+              "required": true
+            },
+            {
+              "type": "string|int",
+              "name": "$id",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "mixed",
+            "declared": false
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "destroy",
+          "call_style": "static_resource_method",
+          "parameters": [
+            {
+              "type": "string|int",
+              "name": "$id",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "mixed",
+            "declared": false
+          },
+          "replaces_raw": []
+        }
+      ]
+    },
+    {
+      "type": "trait",
+      "fqcn": "Medusa\\Base\\Traits\\SecurePassword",
+      "source": {
+        "path": "www/medusa/Base/Traits/SecurePassword.php"
+      },
+      "project_usage": {
+        "use_in_class_that_owns_password_hashing": true,
+        "forbid_raw_password_functions": true
+      },
+      "methods": [
+        {
+          "name": "hashPassword",
+          "call_style": "static_method_on_class_using_trait",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$password",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "string|null"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "password_hash($password, $algo, $options);"
+            }
+          ]
+        },
+        {
+          "name": "verifyPassword",
+          "call_style": "static_method_on_class_using_trait",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$password",
+              "required": true
+            },
+            {
+              "type": "string",
+              "name": "$hash",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "password_verify($password, $hash);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Http\\Server",
+      "source": {
+        "path": "www/medusa/Http/Server.php",
+        "doc": "ai-skills/medusa-framework-docs/02-http-01-http-server-url.md"
+      },
+      "variable": {
+        "type": "global",
+        "name": "$SERVER"
+      },
+      "project_usage": {
+        "scope": "http_context",
+        "forbid_constructor_in_project_code": true,
+        "preferred_bootstrap_global_expression": "$SERVER->method(...)"
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "framework_bootstrap_constructor_not_project_code",
+          "parameters": [],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$requestUri = $_SERVER['REQUEST_URI'];\n$ssl = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on');\n$scheme = strtolower(substr($_SERVER['SERVER_PROTOCOL'], 0, strpos($_SERVER['SERVER_PROTOCOL'], '/'))) . ($ssl ? 's' : '');\n$host = parse_url('//' . $_SERVER['HTTP_HOST'], PHP_URL_HOST);\n$port = $_SERVER['SERVER_PORT'];\n$path = parse_url($requestUri, PHP_URL_PATH);\n$query = parse_url($requestUri, PHP_URL_QUERY);"
+            }
+          ]
+        },
+        {
+          "name": "getScheme",
+          "call_style": "global_variable_method",
+          "parameters": [],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$currentScheme = $scheme;"
+            }
+          ]
+        },
+        {
+          "name": "getHost",
+          "call_style": "global_variable_method",
+          "parameters": [],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$currentHost = $host;"
+            }
+          ]
+        },
+        {
+          "name": "getPort",
+          "call_style": "global_variable_method",
+          "parameters": [],
+          "returns": {
+            "type": "int"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$currentPort = $port;"
+            }
+          ]
+        },
+        {
+          "name": "getPath",
+          "call_style": "global_variable_method",
+          "parameters": [],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$currentPath = $path;"
+            }
+          ]
+        },
+        {
+          "name": "getQuery",
+          "call_style": "global_variable_method",
+          "parameters": [],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$currentQuery = $query;"
+            }
+          ]
+        },
+        {
+          "name": "getURL",
+          "call_style": "global_variable_method",
+          "parameters": [],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$currentUrl = $scheme . '://' . $host;\n$currentPort = ((!$ssl && $port === 80) || ($ssl && $port === 443)) ? 0 : $port;\nif ($currentPort) $currentUrl .= ':' . $currentPort;\nif ($path)  $currentUrl .= $path;\nif ($query) $currentUrl .= '?' . $query;\n$url = $currentUrl;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Http\\Request",
+      "source": {
+        "path": "www/medusa/Http/Request.php",
+        "doc": "ai-skills/medusa-framework-docs/02-http-02-http-request.md"
+      },
+      "variable": {
+        "type": "global",
+        "name": "$REQUEST"
+      },
+      "class_constants": [
+        {
+          "name": "GET",
+          "call_style": "class_constant",
+          "value": "GET"
+        },
+        {
+          "name": "POST",
+          "call_style": "class_constant",
+          "value": "POST"
+        },
+        {
+          "name": "PUT",
+          "call_style": "class_constant",
+          "value": "PUT"
+        },
+        {
+          "name": "PATCH",
+          "call_style": "class_constant",
+          "value": "PATCH"
+        },
+        {
+          "name": "DELETE",
+          "call_style": "class_constant",
+          "value": "DELETE"
+        },
+        {
+          "name": "FILE",
+          "call_style": "class_constant",
+          "value": "FILE"
+        }
+      ],
+      "project_usage": {
+        "scope": "http_context",
+        "forbid_constructor_in_project_code": true,
+        "preferred_request_source": "Request $request in route/controller/resource handler",
+        "fallback_bootstrap_global_expression": "$REQUEST->method(...)"
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "framework_bootstrap_constructor_not_project_code",
+          "parameters": [],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$headers = getallheaders();\n$method = $_SERVER['REQUEST_METHOD'];\n$request['GET'] = $_GET;\n$request['POST'] = $_POST;\n$request['FILE'] = $_FILES;\n$input = file_get_contents('php://input');\nparse_str($input, $result);\n$result = json_decode($input, true);\n$request[$method] = $result;"
+            }
+          ]
+        },
+        {
+          "name": "getHeaders",
+          "call_style": "route_handler_argument_or_global_variable_method",
+          "parameters": [
+            {
+              "type": "?string",
+              "name": "$key",
+              "required": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "array|string|null"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$allHeaders = $headers;\n$header = $headers[$key] ?? null;"
+            }
+          ]
+        },
+        {
+          "name": "getMethod",
+          "call_style": "route_handler_argument_or_global_variable_method",
+          "parameters": [],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$currentMethod = $method;"
+            }
+          ]
+        },
+        {
+          "name": "get",
+          "call_style": "route_handler_argument_or_global_variable_method",
+          "parameters": [
+            {
+              "type": "?string",
+              "name": "$key",
+              "required": false,
+              "default": null
+            },
+            {
+              "type": "string",
+              "name": "$method",
+              "required": false,
+              "default": "GET",
+              "default_constant": "Medusa\\Http\\Request::GET",
+              "allowed_constants": [
+                "Medusa\\Http\\Request::GET",
+                "Medusa\\Http\\Request::POST",
+                "Medusa\\Http\\Request::PUT",
+                "Medusa\\Http\\Request::PATCH",
+                "Medusa\\Http\\Request::DELETE",
+                "Medusa\\Http\\Request::FILE"
+              ]
+            }
+          ],
+          "returns": {
+            "type": "mixed"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$payload = $request[$method];\n$value = $request[$method][$key] ?? null;"
+            }
+          ]
+        },
+        {
+          "name": "set",
+          "call_style": "route_handler_argument_or_global_variable_method",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$key",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$value",
+              "required": true
+            },
+            {
+              "type": "string",
+              "name": "$method",
+              "required": false,
+              "default": "GET",
+              "default_constant": "Medusa\\Http\\Request::GET",
+              "allowed_constants": [
+                "Medusa\\Http\\Request::GET",
+                "Medusa\\Http\\Request::POST",
+                "Medusa\\Http\\Request::PUT",
+                "Medusa\\Http\\Request::PATCH",
+                "Medusa\\Http\\Request::DELETE",
+                "Medusa\\Http\\Request::FILE"
+              ]
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$request[$method][$key] = $value;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Http\\Response",
+      "source": {
+        "path": "www/medusa/Http/Response.php",
+        "doc": "ai-skills/medusa-framework-docs/02-http-03-http-response.md"
+      },
+      "project_usage": {
+        "scope": "framework_response_wrapper",
+        "http_handler_return_allowed": false,
+        "forbid_wrapper_return_from_route_or_resource": true,
+        "project_handler_return_types": [
+          "Medusa\\Http\\Response\\JsonResult",
+          "Medusa\\Http\\Response\\JsonError",
+          "Medusa\\Http\\Response\\Html"
+        ]
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "framework_internal_instance_method",
+          "parameters": [
+            {
+              "type": "Medusa\\Base\\Abstracts\\Response",
+              "name": "$response",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$headers = ['Content-Type' => 'application/json; charset=UTF-8'];\n$code = 200;\n$body = json_encode(['data' => []]);"
+            }
+          ]
+        },
+        {
+          "name": "addHeader",
+          "call_style": "framework_internal_instance_method",
+          "parameters": [
+            {
+              "type": "mixed",
+              "name": "$key",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$value",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$headers[$key] = $value;"
+            }
+          ]
+        },
+        {
+          "name": "getHeaders",
+          "call_style": "framework_internal_instance_method",
+          "parameters": [
+            {
+              "type": "?string",
+              "name": "$key",
+              "required": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "array|string|null"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$allHeaders = $headers;\n$header = $headers[$key] ?? null;"
+            }
+          ]
+        },
+        {
+          "name": "view",
+          "call_style": "framework_internal_instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "foreach ($headers as $key => $value) header($key . ': ' . $value);\nhttp_response_code($code);\necho $body;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Http\\Response\\JsonResult",
+      "source": {
+        "path": "www/medusa/Http/Response/JsonResult.php",
+        "doc": "ai-skills/medusa-framework-docs/02-http-04-http-response-json-result.md"
+      },
+      "project_usage": {
+        "http_handler_return_allowed": true,
+        "handler_contexts": [
+          "route_handler",
+          "controller_action",
+          "resource_method"
+        ],
+        "preferred_context": "api_success_response"
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "constructor",
+          "parameters": [
+            {
+              "type": "array",
+              "name": "$data",
+              "required": true
+            },
+            {
+              "type": "int",
+              "name": "$code",
+              "required": false,
+              "default": 200
+            },
+            {
+              "type": "bool",
+              "name": "$keysToLower",
+              "required": false,
+              "default": false
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$headers = ['Content-Type' => 'application/json; charset=UTF-8'];\n$data = ['success' => true];\n$code = 200;"
+            }
+          ]
+        },
+        {
+          "name": "getHeaders",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "array"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$allHeaders = $headers;"
+            }
+          ]
+        },
+        {
+          "name": "get",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$response = json_encode(['result' => $data], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);"
+            }
+          ]
+        },
+        {
+          "name": "getCode",
+          "call_style": "instance_method",
+          "inherited_from": "Medusa\\Base\\Abstracts\\Response",
+          "parameters": [],
+          "returns": {
+            "type": "int"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$currentCode = $code;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Http\\Response\\JsonError",
+      "source": {
+        "path": "www/medusa/Http/Response/JsonError.php",
+        "doc": "ai-skills/medusa-framework-docs/02-http-05-http-response-json-error.md"
+      },
+      "project_usage": {
+        "http_handler_return_allowed": true,
+        "handler_contexts": [
+          "route_handler",
+          "controller_action",
+          "resource_method"
+        ],
+        "preferred_context": "api_error_response"
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "constructor",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$message",
+              "required": false,
+              "default": "Internal server error"
+            },
+            {
+              "type": "int",
+              "name": "$code",
+              "required": false,
+              "default": 500
+            },
+            {
+              "type": "array",
+              "name": "$data",
+              "required": false,
+              "default": []
+            },
+            {
+              "type": "bool",
+              "name": "$keysToLower",
+              "required": false,
+              "default": false
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$headers = ['Content-Type' => 'application/json; charset=UTF-8'];\n$message = 'Unknown Error';\n$data = ['success' => false];\n$code = 422;"
+            }
+          ]
+        },
+        {
+          "name": "getHeaders",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "array"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$allHeaders = $headers;"
+            }
+          ]
+        },
+        {
+          "name": "get",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$response = json_encode(['error' => array_replace($data, ['code' => $code, 'message' => $message])], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);"
+            }
+          ]
+        },
+        {
+          "name": "getCode",
+          "call_style": "instance_method",
+          "inherited_from": "Medusa\\Base\\Abstracts\\Response",
+          "parameters": [],
+          "returns": {
+            "type": "int"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$currentCode = $code;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Http\\Response\\Html",
+      "source": {
+        "path": "www/medusa/Http/Response/Html.php",
+        "doc": "ai-skills/medusa-framework-docs/02-http-06-http-response-html.md"
+      },
+      "project_usage": {
+        "http_handler_return_allowed": true,
+        "handler_contexts": [
+          "route_handler",
+          "controller_action",
+          "resource_method"
+        ],
+        "constructor_escape_by_payload": {
+          "rendered_html": false,
+          "plain_text": true
+        },
+        "preferred_context": "web_response"
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "constructor",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$data",
+              "required": true
+            },
+            {
+              "type": "int",
+              "name": "$code",
+              "required": false,
+              "default": 200
+            },
+            {
+              "type": "bool",
+              "name": "$escape",
+              "required": false,
+              "default": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$headers = ['Content-Type' => 'text/plain; charset=UTF-8'];\n$data = '<h1>Caption</h1>';\n$code = 200;"
+            }
+          ]
+        },
+        {
+          "name": "getHeaders",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "array"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$allHeaders = $headers;"
+            }
+          ]
+        },
+        {
+          "name": "get",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$response = htmlspecialchars($data, ENT_QUOTES, 'UTF-8');"
+            }
+          ]
+        },
+        {
+          "name": "getCode",
+          "call_style": "instance_method",
+          "inherited_from": "Medusa\\Base\\Abstracts\\Response",
+          "parameters": [],
+          "returns": {
+            "type": "int"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$currentCode = $code;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Http\\Route",
+      "source": {
+        "path": "www/medusa/Http/Route.php",
+        "doc": [
+          "ai-skills/medusa-framework-docs/02-http-07-web-routing.md",
+          "ai-skills/medusa-framework-docs/02-http-08-web-resource-routing.md"
+        ]
+      },
+      "project_usage": {
+        "forbid_constructor_in_project_code": true,
+        "route_file": "www/routes/web.php",
+        "route_action_arguments": "Request $request first; all remaining action/controller arguments must exactly match URI placeholders from $path",
+        "forbid_hidden_action_arguments": true,
+        "non_uri_context_binding": "for regular non-CRUD routes, close route-local constants with closure use(...) and call an explicit controller method; do not use this as a CRUD entity dispatcher"
+      },
+      "methods": [
+        {
+          "name": "get",
+          "call_style": "static",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$path",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$action",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "post",
+          "call_style": "static",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$path",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$action",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "put",
+          "call_style": "static",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$path",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$action",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "patch",
+          "call_style": "static",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$path",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$action",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "delete",
+          "call_style": "static",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$path",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$action",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "any",
+          "call_style": "static",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$path",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$action",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "match",
+          "call_style": "static",
+          "parameters": [
+            {
+              "type": "array",
+              "name": "$methods",
+              "required": true
+            },
+            {
+              "type": "string",
+              "name": "$path",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$action",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "resource",
+          "call_style": "static",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$name",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$resource",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Http\\Api",
+      "source": {
+        "path": "www/medusa/Http/Api.php",
+        "doc": [
+          "ai-skills/medusa-framework-docs/02-http-09-api-routing.md",
+          "ai-skills/medusa-framework-docs/02-http-10-api-resource-routing.md"
+        ]
+      },
+      "project_usage": {
+        "forbid_constructor_in_project_code": true,
+        "path_prefix": "/api",
+        "route_file": "www/routes/api.php",
+        "route_action_arguments": "Request $request first; all remaining action/controller arguments must exactly match URI placeholders from $path",
+        "forbid_hidden_action_arguments": true,
+        "non_uri_context_binding": "for regular non-CRUD routes, close route-local constants with closure use(...) and call an explicit controller method; do not use this as a CRUD entity dispatcher"
+      },
+      "methods": [
+        {
+          "name": "get",
+          "call_style": "static",
+          "inherited_from": "Medusa\\Http\\Route",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$path",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$action",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "post",
+          "call_style": "static",
+          "inherited_from": "Medusa\\Http\\Route",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$path",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$action",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "put",
+          "call_style": "static",
+          "inherited_from": "Medusa\\Http\\Route",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$path",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$action",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "patch",
+          "call_style": "static",
+          "inherited_from": "Medusa\\Http\\Route",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$path",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$action",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "delete",
+          "call_style": "static",
+          "inherited_from": "Medusa\\Http\\Route",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$path",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$action",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "any",
+          "call_style": "static",
+          "inherited_from": "Medusa\\Http\\Route",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$path",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$action",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "match",
+          "call_style": "static",
+          "inherited_from": "Medusa\\Http\\Route",
+          "parameters": [
+            {
+              "type": "array",
+              "name": "$methods",
+              "required": true
+            },
+            {
+              "type": "string",
+              "name": "$path",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$action",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "resource",
+          "call_style": "static",
+          "inherited_from": "Medusa\\Http\\Route",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$name",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$resource",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Http\\Client\\Curl",
+      "source": {
+        "path": "www/medusa/Http/Client/Curl.php",
+        "doc": "ai-skills/medusa-framework-docs/02-http-11-http-curl-client.md"
+      },
+      "class_constants": [
+        {
+          "name": "GET",
+          "call_style": "class_constant",
+          "value": "GET"
+        },
+        {
+          "name": "POST",
+          "call_style": "class_constant",
+          "value": "POST"
+        },
+        {
+          "name": "PUT",
+          "call_style": "class_constant",
+          "value": "PUT"
+        },
+        {
+          "name": "PATCH",
+          "call_style": "class_constant",
+          "value": "PATCH"
+        },
+        {
+          "name": "DELETE",
+          "call_style": "class_constant",
+          "value": "DELETE"
+        }
+      ],
+      "project_usage": {
+        "project_code_api": true,
+        "replaces_raw_curl_access": true
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "constructor",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$url",
+              "required": true
+            },
+            {
+              "type": "string",
+              "name": "$method",
+              "required": false,
+              "default": "GET",
+              "default_constant": "Medusa\\Http\\Client\\Curl::GET",
+              "allowed_constants": [
+                "Medusa\\Http\\Client\\Curl::GET",
+                "Medusa\\Http\\Client\\Curl::POST",
+                "Medusa\\Http\\Client\\Curl::PUT",
+                "Medusa\\Http\\Client\\Curl::PATCH",
+                "Medusa\\Http\\Client\\Curl::DELETE"
+              ]
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$chRes = curl_init($url);\n$method = 'GET';\n$options = [];\n$headers = [];"
+            }
+          ]
+        },
+        {
+          "name": "addOption",
+          "call_style": "instance_method",
+          "parameters": [
+            {
+              "type": "mixed",
+              "name": "$field",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$value",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "self"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$options[$field] = $value;"
+            }
+          ]
+        },
+        {
+          "name": "addHeader",
+          "call_style": "instance_method",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$key",
+              "required": true
+            },
+            {
+              "type": "string",
+              "name": "$value",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "self"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$headers[$key] = $value;"
+            }
+          ]
+        },
+        {
+          "name": "send",
+          "call_style": "instance_method",
+          "parameters": [
+            {
+              "type": "?array",
+              "name": "$body",
+              "required": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "curl_reset($chRes);\ncurl_setopt_array($chRes, $options);\n$response = curl_exec($chRes);\n$errorCode = curl_errno($chRes);\nif ($errorCode) $error = curl_error($chRes); else $result = is_string($response) ? $response : null;"
+            }
+          ]
+        },
+        {
+          "name": "getRequestHeaders",
+          "call_style": "instance_method",
+          "parameters": [
+            {
+              "type": "?string",
+              "name": "$key",
+              "required": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "array|string|null"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "getResponseHeaders",
+          "call_style": "instance_method",
+          "parameters": [
+            {
+              "type": "?string",
+              "name": "$key",
+              "required": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "array|string|null"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "getErrorCode",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "int"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$currentErrorCode = $errorCode;"
+            }
+          ]
+        },
+        {
+          "name": "getError",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "?string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$currentError = $error ?? null;"
+            }
+          ]
+        },
+        {
+          "name": "getResult",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "?string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$currentResult = $result ?? null;"
+            }
+          ]
+        },
+        {
+          "name": "getInfo",
+          "call_style": "instance_method",
+          "parameters": [
+            {
+              "type": "mixed",
+              "name": "$key",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "mixed"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$info = curl_getinfo($chRes, $key);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Http\\Cookie",
+      "source": {
+        "path": "www/medusa/Http/Cookie.php",
+        "doc": "ai-skills/medusa-framework-docs/02-http-12-http-cookie.md"
+      },
+      "project_usage": {
+        "project_code_api": true,
+        "replaces_raw_cookie_access": true
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "constructor",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$name",
+              "required": true
+            },
+            {
+              "type": "?string",
+              "name": "$value",
+              "required": false,
+              "default": null
+            },
+            {
+              "type": "array",
+              "name": "$options",
+              "required": false,
+              "default": []
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$name = 'preferred_theme';\n$value = 'light';\n$default = 'dark';\n$options = ['path' => '/', 'domain' => '127.0.0.1', 'secure' => false,\n'httponly' => true,\n'samesite' => 'Lax'];"
+            }
+          ]
+        },
+        {
+          "name": "set",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$result = setcookie($name, $value, array_merge($options, ['expires' => strtotime('+10 day')]));\nif ($result) $_COOKIE[$name] = $value;"
+            }
+          ]
+        },
+        {
+          "name": "has",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$cookieExists = isset($_COOKIE[$name]);"
+            }
+          ]
+        },
+        {
+          "name": "get",
+          "call_style": "instance_method",
+          "parameters": [
+            {
+              "type": "mixed",
+              "name": "$default",
+              "required": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "mixed"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$cookie = $_COOKIE[$name] ?? $default;"
+            }
+          ]
+        },
+        {
+          "name": "remove",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$result = setcookie($name, '', array_merge($options, ['expires' => time() - 3600]));\nif ($result) unset($_COOKIE[$name]);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Http\\Session",
+      "source": {
+        "path": "www/medusa/Http/Session.php",
+        "doc": "ai-skills/medusa-framework-docs/02-http-13-http-session.md"
+      },
+      "project_usage": {
+        "session_starts_on_get_instance": true,
+        "forbid_direct_constructor_in_project_code": true,
+        "cli_session_default": "not_needed",
+        "manual_instance_expression": "Medusa\\Http\\Session::getInstance($options)",
+        "manual_instance_allowed_contexts": [
+          "runtime_with_explicit_session_requirement"
+        ]
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "protected_singleton_constructor_not_project_code",
+          "parameters": [
+            {
+              "type": "array",
+              "name": "$options",
+              "required": false,
+              "default": []
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "getInstance",
+          "call_style": "static_singleton_factory",
+          "parameters": [
+            {
+              "type": "array",
+              "name": "$options",
+              "required": false,
+              "default": []
+            }
+          ],
+          "returns": {
+            "type": "self"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "if (session_status() !== PHP_SESSION_ACTIVE) session_start($options);\n$session = new Session($options);"
+            }
+          ]
+        },
+        {
+          "name": "set",
+          "call_style": "instance_method_from_get_instance",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$key",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$value",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$_SESSION[$key] = $value;\n$flag = array_key_exists($key, $_SESSION);"
+            }
+          ]
+        },
+        {
+          "name": "has",
+          "call_style": "instance_method_from_get_instance",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$key",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$sessionExists = array_key_exists($key, $_SESSION);"
+            },
+            {
+              "pattern": "$sessionExists = isset($_SESSION[$key]);"
+            }
+          ]
+        },
+        {
+          "name": "get",
+          "call_style": "instance_method_from_get_instance",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$key",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$default",
+              "required": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "mixed"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$session = array_key_exists($key, $_SESSION) ? $_SESSION[$key] : $default;"
+            },
+            {
+              "pattern": "$session = $_SESSION[$key] ?? $default;"
+            }
+          ]
+        },
+        {
+          "name": "remove",
+          "call_style": "instance_method_from_get_instance",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$key",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "if (array_key_exists($key, $_SESSION)) unset($_SESSION[$key]);\n$flag = !array_key_exists($key, $_SESSION);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\DataBase\\PDO",
+      "source": {
+        "path": "www/medusa/DataBase/PDO.php",
+        "doc": "ai-skills/medusa-framework-docs/03-data-storage-01-database-pdo.md"
+      },
+      "variable": {
+        "type": "global",
+        "name": "$PDO"
+      },
+      "project_usage": {
+        "forbid_constructor_in_project_code": true,
+        "forbid_project_local_connection_wrapper": true,
+        "autoconnect_config": "www/config/database.php",
+        "autoconnect_flag": "BOOTSTRAP_PDO_AUTOCONNECT",
+        "cli_override_flag": "BOOTSTRAP_OVERRIDE_PDO_AUTOCONNECT",
+        "preferred_bootstrap_global_expression": "$PDO->execute(...)"
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "framework_bootstrap_constructor_not_project_code",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$dbname",
+              "required": true
+            },
+            {
+              "type": "string",
+              "name": "$username",
+              "required": true
+            },
+            {
+              "type": "string",
+              "name": "$password",
+              "required": true
+            },
+            {
+              "type": "string",
+              "name": "$type",
+              "required": false,
+              "default": "mysql"
+            },
+            {
+              "type": "string",
+              "name": "$host",
+              "required": false,
+              "default": "localhost"
+            },
+            {
+              "type": "int",
+              "name": "$port",
+              "required": false,
+              "default": 3306
+            },
+            {
+              "type": "string",
+              "name": "$charset",
+              "required": false,
+              "default": "utf8"
+            },
+            {
+              "type": "?array",
+              "name": "$options",
+              "required": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$dsn = $type . ':host=' . $host . ';port=' . $port . ';charset=' . $charset . ';dbname=' . $dbname . ';';\n$pdo = new \\PDO($dsn, $username, $password, $options);"
+            }
+          ]
+        },
+        {
+          "name": "execute",
+          "call_style": "global_variable_method",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$query",
+              "required": true
+            },
+            {
+              "type": "?array",
+              "name": "$data",
+              "required": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "\\PDOStatement|false"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "\\PDO::query($query);\n\\PDO::prepare($query);\n\\PDOStatement::bindValue($param, $value, $type);\n\\PDOStatement::execute($params);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Storage\\Directory",
+      "source": {
+        "path": "www/medusa/Storage/Directory.php",
+        "doc": "ai-skills/medusa-framework-docs/03-data-storage-02-storage-directory.md"
+      },
+      "project_usage": {
+        "project_code_api": true,
+        "path_arguments_relative_to_storage_root": true,
+        "replaces_raw_filesystem_directory_access": true
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "constructor",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$directoryName",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$directory = '/var/www/html/' . $directoryName;"
+            }
+          ]
+        },
+        {
+          "name": "create",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "if (!is_dir($directory)) $flag = mkdir($directory, 0777, true);"
+            }
+          ]
+        },
+        {
+          "name": "exists",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$exists = is_dir($directory);"
+            }
+          ]
+        },
+        {
+          "name": "path",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$path = $directory;"
+            }
+          ]
+        },
+        {
+          "name": "remove",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "if (is_dir($directory)) $flag = rmdir($directory);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Storage\\File",
+      "source": {
+        "path": "www/medusa/Storage/File.php",
+        "doc": "ai-skills/medusa-framework-docs/03-data-storage-03-storage-file.md"
+      },
+      "project_usage": {
+        "project_code_api": true,
+        "path_arguments_relative_to_storage_root": true,
+        "replaces_raw_filesystem_file_access": true
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "constructor",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$directoryName",
+              "required": true
+            },
+            {
+              "type": "string",
+              "name": "$fileName",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$file = '/var/www/html/' . $directoryName . '/' . $fileName;"
+            }
+          ]
+        },
+        {
+          "name": "create",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "if (!is_file($file)) $flag = file_put_contents($file, null, LOCK_EX) !== false;\nif ($flag) chmod($file, 0777);"
+            }
+          ]
+        },
+        {
+          "name": "write",
+          "call_style": "instance_method",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$content",
+              "required": true
+            },
+            {
+              "type": "bool",
+              "name": "$isOverwrite",
+              "required": false,
+              "default": true
+            }
+          ],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "if (is_file($file)) $flag = file_put_contents($file, $content, FILE_APPEND) !== false;"
+            }
+          ]
+        },
+        {
+          "name": "upload",
+          "call_style": "instance_method",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$file",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "if (is_file($fromFile) && is_file($file)) $flag = copy($fromFile, $file);"
+            }
+          ]
+        },
+        {
+          "name": "exists",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$exists = is_file($file);"
+            }
+          ]
+        },
+        {
+          "name": "path",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$path = $file;"
+            }
+          ]
+        },
+        {
+          "name": "read",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "bool|string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "if (is_file($file)) $data = file_get_contents($file);"
+            }
+          ]
+        },
+        {
+          "name": "remove",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "if (is_file($file)) $flag = unlink($file);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Storage\\Image",
+      "source": {
+        "path": "www/medusa/Storage/Image.php",
+        "doc": "ai-skills/medusa-framework-docs/03-data-storage-04-storage-image.md"
+      },
+      "project_usage": {
+        "project_code_api": true,
+        "path_arguments_relative_to_storage_root": true,
+        "replaces_raw_imagick_access": true
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "constructor",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$directoryName",
+              "required": true
+            },
+            {
+              "type": "string",
+              "name": "$fileName",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$imagick = new \\Imagick($filename);"
+            }
+          ]
+        },
+        {
+          "name": "crop",
+          "call_style": "instance_method",
+          "parameters": [
+            {
+              "type": "int",
+              "name": "$width",
+              "required": true
+            },
+            {
+              "type": "int",
+              "name": "$height",
+              "required": true
+            },
+            {
+              "type": "int",
+              "name": "$x",
+              "required": false,
+              "default": 0
+            },
+            {
+              "type": "int",
+              "name": "$y",
+              "required": false,
+              "default": 0
+            }
+          ],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "\\Imagick::cropImage($width, $height, $x, $y);\n\\Imagick::setImagePage(0, 0, 0, 0);"
+            }
+          ]
+        },
+        {
+          "name": "resize",
+          "call_style": "instance_method",
+          "parameters": [
+            {
+              "type": "int",
+              "name": "$width",
+              "required": true
+            },
+            {
+              "type": "int",
+              "name": "$height",
+              "required": true
+            },
+            {
+              "type": "float",
+              "name": "$blur",
+              "required": false,
+              "default": 1
+            },
+            {
+              "type": "bool",
+              "name": "$bestFit",
+              "required": false,
+              "default": false
+            }
+          ],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "\\Imagick::resizeImage($width, $height, \\Imagick::FILTER_UNDEFINED, $blur, $bestFit);\n\\Imagick::setImagePage(0, 0, 0, 0);"
+            }
+          ]
+        },
+        {
+          "name": "save",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "\\Imagick::writeImage($filename);\n\\Imagick::writeImages($filename, true);"
+            }
+          ]
+        },
+        {
+          "name": "render",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "header('Content-Type: ' . $imagick->getImageMimeType());\n\\Imagick::getImageBlob();\n\\Imagick::getImagesBlob();"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Storage\\Redis",
+      "source": {
+        "path": "www/medusa/Storage/Redis.php",
+        "doc": "ai-skills/medusa-framework-docs/03-data-storage-05-storage-redis.md"
+      },
+      "variable": {
+        "type": "global",
+        "name": "$REDIS"
+      },
+      "project_usage": {
+        "forbid_constructor_in_project_code": true,
+        "forbid_project_local_connection_wrapper": true,
+        "autoconnect_config": "www/config/storage.php",
+        "autoconnect_flag": "BOOTSTRAP_REDIS_AUTOCONNECT",
+        "cli_override_flag": "BOOTSTRAP_OVERRIDE_REDIS_AUTOCONNECT",
+        "preferred_bootstrap_global_expression": "$REDIS->method(...)"
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "framework_bootstrap_constructor_not_project_code",
+          "parameters": [],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "set",
+          "call_style": "global_variable_method",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$key",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$value",
+              "required": true
+            },
+            {
+              "type": "?int",
+              "name": "$ttl",
+              "required": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "has",
+          "call_style": "global_variable_method",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$key",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "get",
+          "call_style": "global_variable_method",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$key",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$default",
+              "required": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "mixed"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "remove",
+          "call_style": "global_variable_method",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$key",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Mail\\Mail",
+      "source": {
+        "path": "www/medusa/Mail/Mail.php",
+        "doc": [
+          "ai-skills/medusa-framework-docs/04-infrastructure-01-mail.md",
+          "ai-skills/medusa-framework-docs/04-infrastructure-02-mail-template.md"
+        ]
+      },
+      "project_usage": {
+        "project_code_api": true,
+        "replaces_raw_mail_function": true,
+        "body_can_use_rendered_mail_template": true
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "constructor",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$email",
+              "required": true
+            },
+            {
+              "type": "string",
+              "name": "$subject",
+              "required": true
+            },
+            {
+              "type": "string",
+              "name": "$body",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$headers = ['MIME-Version' => '1.0', 'Content-Type' => 'text/plain; charset=utf-8'];\n$params = '';\n$attachments = [];\n$email = 'vadim.valeev@mail.ru';\n$subject = mb_encode_mimeheader('Confirmation registration', 'UTF-8', 'B', chr(13) . chr(10));\n$body = '<h1>Welcome!</h1><p>Your account has been successfully created.</p>';"
+            }
+          ]
+        },
+        {
+          "name": "addHeader",
+          "call_style": "instance_method",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$key",
+              "required": true
+            },
+            {
+              "type": "string",
+              "name": "$value",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$headers[$key] = $value;"
+            }
+          ]
+        },
+        {
+          "name": "addParam",
+          "call_style": "instance_method",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$param",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$params .= '-ODeliveryMode=d';"
+            }
+          ]
+        },
+        {
+          "name": "addAttachment",
+          "call_style": "instance_method",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$filePath",
+              "required": true
+            },
+            {
+              "type": "?string",
+              "name": "$fileName",
+              "required": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$attachments[] = ['name' => $fileName ?? basename($filePath), 'mime' => mime_content_type($filePath) ?: 'application/octet-stream', 'content' => chunk_split(base64_encode(file_get_contents($filePath)))];"
+            }
+          ]
+        },
+        {
+          "name": "send",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$flag = mail($email, $subject, $bodyMessage, $headers, $params);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Lang\\Loc",
+      "source": {
+        "path": "www/medusa/Lang/Loc.php",
+        "doc": "ai-skills/medusa-framework-docs/04-infrastructure-03-localization.md"
+      },
+      "project_usage": {
+        "registration_file": "www/init.php",
+        "register_files_before_auto_init": true,
+        "automatic_init_on_bootstrap": true,
+        "forbid_manual_init_in_project_code": true
+      },
+      "methods": [
+        {
+          "name": "init",
+          "call_style": "static",
+          "parameters": [],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "addFile",
+          "call_style": "static",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$file",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "getMessage",
+          "call_style": "static",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$key",
+              "required": true
+            },
+            {
+              "type": "mixed",
+              "name": "$default",
+              "required": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "mixed"
+          },
+          "replaces_raw": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Queue\\RabbitMQ",
+      "source": {
+        "path": "www/medusa/Queue/RabbitMQ.php",
+        "doc": "ai-skills/medusa-framework-docs/05-queues-01-rabbitmq.md"
+      },
+      "variable": {
+        "type": "global",
+        "name": "$RMQ"
+      },
+      "project_usage": {
+        "forbid_constructor_in_project_code": true,
+        "forbid_project_local_connection_wrapper": true,
+        "consume_registers_consumer_only": true,
+        "queue_topology_must_be_declared_or_confirmed_before_publish_or_consume": true,
+        "declare_arguments_must_match_existing_queue": true,
+        "publish_encodes_payload_as_json_and_sets_json_content_type": true,
+        "consume_callback_return_true_acks_message": true,
+        "consume_callback_return_false_requeues_message": true,
+        "consume_callback_return_null_skips_wrapper_ack_or_nack": true,
+        "manual_ack_or_nack_callback_must_return_null": true,
+        "autoconnect_config": "www/config/queue.php",
+        "autoconnect_flag": "BOOTSTRAP_RMQ_AUTOCONNECT",
+        "cli_override_flag": "BOOTSTRAP_OVERRIDE_RMQ_AUTOCONNECT",
+        "preferred_bootstrap_global_expression": "$RMQ->method(...)",
+        "worker_usage": "$RMQ->declare($queue); $RMQ->qos(); $RMQ->consume($queue, $handler); while (true) { $RMQ->wait(); }"
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "framework_bootstrap_constructor_not_project_code",
+          "parameters": [],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "declare",
+          "call_style": "global_variable_method",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$queue",
+              "required": false,
+              "default": ""
+            },
+            {
+              "type": "bool",
+              "name": "$passive",
+              "required": false,
+              "default": false
+            },
+            {
+              "type": "bool",
+              "name": "$durable",
+              "required": false,
+              "default": false
+            },
+            {
+              "type": "bool",
+              "name": "$exclusive",
+              "required": false,
+              "default": false
+            },
+            {
+              "type": "bool",
+              "name": "$autoDelete",
+              "required": false,
+              "default": false
+            },
+            {
+              "type": "array|PhpAmqpLib\\Wire\\AMQPTable",
+              "name": "$arguments",
+              "required": false,
+              "default": []
+            }
+          ],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "[$queue, ,] = $channel->queue_declare($queue, $passive, $durable, $exclusive, $autoDelete, false, $arguments);"
+            }
+          ]
+        },
+        {
+          "name": "qos",
+          "call_style": "global_variable_method",
+          "parameters": [
+            {
+              "type": "int",
+              "name": "$prefetchSize",
+              "required": false,
+              "default": 0
+            },
+            {
+              "type": "int",
+              "name": "$prefetchCount",
+              "required": false,
+              "default": 1
+            },
+            {
+              "type": "bool",
+              "name": "$global",
+              "required": false,
+              "default": false
+            }
+          ],
+          "returns": {
+            "type": "mixed"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$channel->basic_qos($prefetchSize, $prefetchCount, $global);"
+            }
+          ]
+        },
+        {
+          "name": "publish",
+          "call_style": "global_variable_method",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$queue",
+              "required": true
+            },
+            {
+              "type": "array",
+              "name": "$payload",
+              "required": true
+            },
+            {
+              "type": "array",
+              "name": "$props",
+              "required": false,
+              "default": []
+            },
+            {
+              "type": "string",
+              "name": "$exchange",
+              "required": false,
+              "default": ""
+            },
+            {
+              "type": "bool",
+              "name": "$mandatory",
+              "required": false,
+              "default": false
+            }
+          ],
+          "returns": {
+            "type": "self"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$channel->basic_publish(new AMQPMessage($payload, $props), $exchange, $queue, $mandatory);"
+            }
+          ]
+        },
+        {
+          "name": "consume",
+          "call_style": "global_variable_method",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$queue",
+              "required": true
+            },
+            {
+              "type": "\\Closure",
+              "name": "$handler",
+              "required": true,
+              "callback_parameters": [
+                {
+                  "type": "array",
+                  "name": "$payload"
+                },
+                {
+                  "type": "PhpAmqpLib\\Message\\AMQPMessage",
+                  "name": "$msg"
+                }
+              ]
+            },
+            {
+              "type": "bool",
+              "name": "$exclusive",
+              "required": false,
+              "default": false
+            }
+          ],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$channel->basic_consume($queue, '', false, false, $exclusive, false, $callback);"
+            }
+          ]
+        },
+        {
+          "name": "cancel",
+          "call_style": "global_variable_method",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$consumerTag",
+              "required": true
+            },
+            {
+              "type": "bool",
+              "name": "$nowait",
+              "required": false,
+              "default": false
+            }
+          ],
+          "returns": {
+            "type": "mixed"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$channel->basic_cancel($consumerTag, $nowait);"
+            }
+          ]
+        },
+        {
+          "name": "tick",
+          "call_style": "global_variable_method",
+          "parameters": [],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$channel->wait(null, true);"
+            }
+          ]
+        },
+        {
+          "name": "wait",
+          "call_style": "global_variable_method",
+          "parameters": [
+            {
+              "type": "float|int",
+              "name": "$timeout",
+              "required": false,
+              "default": 0
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "$channel->wait(null, false, $timeout);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Frontend\\Path",
+      "source": {
+        "path": "www/medusa/Frontend/Path.php"
+      },
+      "project_usage": {
+        "value_object_for_frontend_path_registration": true,
+        "direct_use_allowed_contexts": [
+          "manual_frontend_path_registration_required_by_twig_view_or_vite_entry_project_usage"
+        ],
+        "used_by": [
+          "Medusa\\Frontend\\TwigView::addSrcPath($srcPath)",
+          "Medusa\\Frontend\\ViteEntry::addSrcPath($srcPath)",
+          "Medusa\\Frontend\\ViteEntry::setOutPath($outPath)"
+        ]
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "constructor",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$path",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "get",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "getFull",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Frontend\\TwigView",
+      "source": {
+        "path": "www/medusa/Frontend/TwigView.php",
+        "doc": "ai-skills/medusa-framework-docs/06-rendering-assets-01-frontend-twig-view.md"
+      },
+      "project_usage": {
+        "http_bootstrap_registers_src_paths_and_entries": true,
+        "manual_src_path_required_contexts": [
+          "cli_or_non_http_runtime_without_frontend_bootstrap"
+        ],
+        "manual_src_path_source": "www/config/frontend.json src[].path",
+        "manual_src_path_value_object": "Medusa\\Frontend\\Path",
+        "manual_src_path_example": "Medusa\\Frontend\\TwigView::addSrcPath(new Medusa\\Frontend\\Path('/frontend'))",
+        "direct_use_forbidden_without_context": true,
+        "direct_use_allowed_contexts": [
+          "mail_template_rendering",
+          "task_explicitly_requests_low_level_twig_view_api"
+        ],
+        "default_project_code_api": "Medusa\\Helpers\\Frontend::twig($entity)",
+        "manual_twig_entries_source": "www/config/frontend.json src[].twig.entries"
+      },
+      "methods": [
+        {
+          "name": "addSrcPath",
+          "call_style": "static",
+          "parameters": [
+            {
+              "type": "Medusa\\Frontend\\Path",
+              "name": "$srcPath",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "setEntries",
+          "call_style": "static",
+          "parameters": [
+            {
+              "type": "array",
+              "name": "$entries",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "from",
+          "call_style": "static",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$entity",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "static"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "render",
+          "call_style": "instance_method_from_static_factory",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$name",
+              "required": true
+            },
+            {
+              "type": "array",
+              "name": "$data",
+              "required": false,
+              "default": []
+            }
+          ],
+          "returns": {
+            "type": "object",
+            "properties": [
+              {
+                "name": "html",
+                "type": "string"
+              }
+            ]
+          },
+          "replaces_raw": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Frontend\\ViteEntry",
+      "source": {
+        "path": "www/medusa/Frontend/ViteEntry.php",
+        "doc": "ai-skills/medusa-framework-docs/06-rendering-assets-02-frontend-vite-entry.md"
+      },
+      "project_usage": {
+        "http_bootstrap_registers_src_out_paths_and_entries": true,
+        "manual_frontend_paths_required_contexts": [
+          "cli_or_non_http_runtime_without_frontend_bootstrap"
+        ],
+        "manual_src_path_source": "www/config/frontend.json src[].path",
+        "manual_out_path_source": "www/config/frontend.json out.path",
+        "manual_src_path_value_object": "Medusa\\Frontend\\Path",
+        "manual_out_path_value_object": "Medusa\\Frontend\\Path",
+        "manual_src_path_example": "Medusa\\Frontend\\ViteEntry::addSrcPath(new Medusa\\Frontend\\Path('/frontend'))",
+        "manual_out_path_example": "Medusa\\Frontend\\ViteEntry::setOutPath(new Medusa\\Frontend\\Path('/build'))",
+        "direct_use_forbidden_without_context": true,
+        "direct_use_allowed_contexts": [
+          "task_explicitly_requests_low_level_vite_entry_api"
+        ],
+        "default_project_code_api": "Medusa\\Helpers\\Frontend::vite($entity)",
+        "manual_vite_entries_source": "www/config/frontend.json src[].vite.entries",
+        "supported_entry_extensions": [
+          ".js",
+          ".jsx",
+          ".ts",
+          ".tsx"
+        ]
+      },
+      "methods": [
+        {
+          "name": "addSrcPath",
+          "call_style": "static",
+          "parameters": [
+            {
+              "type": "Medusa\\Frontend\\Path",
+              "name": "$srcPath",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "setOutPath",
+          "call_style": "static",
+          "parameters": [
+            {
+              "type": "Medusa\\Frontend\\Path",
+              "name": "$outPath",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "setEntries",
+          "call_style": "static",
+          "parameters": [
+            {
+              "type": "array",
+              "name": "$entries",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "from",
+          "call_style": "static",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$entity",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "static"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "mount",
+          "call_style": "instance_method_from_static_factory",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$name",
+              "required": true
+            },
+            {
+              "type": "array",
+              "name": "$data",
+              "required": false,
+              "default": []
+            }
+          ],
+          "returns": {
+            "type": "object",
+            "properties": [
+              {
+                "name": "preload",
+                "type": "array"
+              },
+              {
+                "name": "css",
+                "type": "array"
+              },
+              {
+                "name": "js",
+                "type": "array"
+              },
+              {
+                "name": "json",
+                "type": "string"
+              },
+              {
+                "name": "html",
+                "type": "string"
+              }
+            ]
+          },
+          "replaces_raw": []
+        }
+      ]
+    },
+    {
+      "type": "frontend_module",
+      "key": "frontend_state",
+      "source": {
+        "path": "www/frontend/_shared/js/state.js",
+        "doc": "ai-skills/medusa-framework-docs/07-frontend-layer-04-frontend-state.md"
+      },
+      "project_usage": {
+        "use_shared_module": "@shared/js/state",
+        "state_source": "script[type=application/json] element selected by id",
+        "do_not_read_state_dom_manually": true,
+        "do_not_json_parse_state_dom_manually": true,
+        "pairs_with_backend_state_output": [
+          {
+            "class": "Medusa\\Frontend\\ViteEntry",
+            "methods": [
+              "mount"
+            ]
+          },
+          {
+            "class": "Medusa\\Helpers\\Frontend",
+            "methods": [
+              "vite",
+              "twig"
+            ]
+          },
+          {
+            "class": "Medusa\\Helpers\\Frontend\\Vite",
+            "methods": [
+              "include",
+              "json",
+              "html"
+            ]
+          },
+          {
+            "class": "Medusa\\Helpers\\Frontend\\Twig",
+            "methods": [
+              "with",
+              "html"
+            ]
+          }
+        ]
+      },
+      "exports": [
+        {
+          "name": "state",
+          "call_style": "js_named_import_function",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "id",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "object",
+            "methods": [
+              "raw",
+              "json"
+            ]
+          },
+          "methods": [
+            {
+              "name": "raw",
+              "call_style": "returned_object_method",
+              "parameters": [],
+              "returns": {
+                "type": "string|null"
+              },
+              "replaces_raw": [
+                {
+                  "pattern": "manual document.getElementById(stateId).textContent state read"
+                }
+              ]
+            },
+            {
+              "name": "json",
+              "call_style": "returned_object_method",
+              "parameters": [],
+              "returns": {
+                "type": "object"
+              },
+              "replaces_raw": [
+                {
+                  "pattern": "manual JSON.parse of state script textContent"
+                }
+              ]
+            }
+          ],
+          "replaces_raw": [
+            {
+              "pattern": "manual frontend state module implementation"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frontend_module",
+      "key": "frontend_mount",
+      "source": {
+        "path": "www/frontend/_shared/js/mount.js",
+        "doc": "ai-skills/medusa-framework-docs/07-frontend-layer-05-frontend-mount.md"
+      },
+      "project_usage": {
+        "use_shared_module": "@shared/js/mount",
+        "mount_selector": "[data-medusa-app-id={id}]",
+        "state_link_attribute": "data-medusa-state-id",
+        "mounted_flag_attribute": "data-medusa-mounted",
+        "do_not_query_mount_nodes_manually": true,
+        "do_not_reimplement_mount_loop": true,
+        "pairs_with_shared_state_module": "@shared/js/state",
+        "pairs_with_backend_mount_output": [
+          {
+            "class": "Medusa\\Frontend\\ViteEntry",
+            "methods": [
+              "mount"
+            ]
+          },
+          {
+            "class": "Medusa\\Helpers\\Frontend",
+            "methods": [
+              "vite",
+              "twig"
+            ]
+          },
+          {
+            "class": "Medusa\\Helpers\\Frontend\\Vite",
+            "methods": [
+              "include",
+              "html"
+            ]
+          },
+          {
+            "class": "Medusa\\Helpers\\Frontend\\Twig",
+            "methods": [
+              "with",
+              "html"
+            ]
+          }
+        ]
+      },
+      "exports": [
+        {
+          "name": "mount",
+          "call_style": "js_named_import_function",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "id",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "object",
+            "methods": [
+              "state",
+              "each"
+            ]
+          },
+          "methods": [
+            {
+              "name": "state",
+              "call_style": "returned_object_method",
+              "parameters": [
+                {
+                  "type": "function",
+                  "name": "module",
+                  "required": true,
+                  "expected_module": "named export state from @shared/js/state",
+                  "example_argument": "state",
+                  "import_expression": "import {state} from '@shared/js/state';"
+                }
+              ],
+              "returns": {
+                "type": "object"
+              },
+              "replaces_raw": [
+                {
+                  "pattern": "manual lookup of data-medusa-state-id and state JSON parsing"
+                }
+              ]
+            },
+            {
+              "name": "each",
+              "call_style": "returned_object_method",
+              "parameters": [
+                {
+                  "type": "function",
+                  "name": "callback",
+                  "required": true,
+                  "callback_parameters": [
+                    {
+                      "type": "Element",
+                      "name": "node"
+                    },
+                    {
+                      "type": "object",
+                      "name": "props"
+                    }
+                  ]
+                }
+              ],
+              "returns": {
+                "type": "object"
+              },
+              "replaces_raw": [
+                {
+                  "pattern": "manual querySelectorAll loop over data-medusa-app-id containers"
+                },
+                {
+                  "pattern": "manual data-medusa-mounted duplicate mount guard"
+                }
+              ]
+            }
+          ],
+          "replaces_raw": [
+            {
+              "pattern": "manual frontend mount module implementation"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Helpers\\Code",
+      "source": {
+        "path": "www/medusa/Helpers/Code.php",
+        "doc": "ai-skills/medusa-framework-docs/08-helpers-01-helper-code.md"
+      },
+      "project_usage": {
+        "project_code_api": true,
+        "use_as_helper": true
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "constructor",
+          "parameters": [
+            {
+              "type": "int",
+              "name": "$size",
+              "required": false,
+              "default": 4
+            },
+            {
+              "type": "?string",
+              "name": "$format",
+              "required": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "generate",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "int|string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "random_int($min, $max);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Helpers\\Hash",
+      "source": {
+        "path": "www/medusa/Helpers/Hash.php",
+        "doc": "ai-skills/medusa-framework-docs/08-helpers-02-helper-hash.md"
+      },
+      "project_usage": {
+        "project_code_api": true,
+        "use_as_helper": true
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "constructor",
+          "parameters": [
+            {
+              "type": "int",
+              "name": "$size",
+              "required": false,
+              "default": 32
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "generate",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "random_bytes($length);\nbin2hex($string);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Helpers\\Uuid",
+      "source": {
+        "path": "www/medusa/Helpers/Uuid.php",
+        "doc": "ai-skills/medusa-framework-docs/08-helpers-03-helper-uuid.md"
+      },
+      "project_usage": {
+        "project_code_api": true,
+        "use_as_helper": true
+      },
+      "methods": [
+        {
+          "name": "v4",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "openssl_random_pseudo_bytes($length);\nbin2hex($string);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Helpers\\Token",
+      "source": {
+        "path": "www/medusa/Helpers/Token.php",
+        "doc": "ai-skills/medusa-framework-docs/08-helpers-04-helper-token.md"
+      },
+      "project_usage": {
+        "project_code_api": true,
+        "use_as_helper": true
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "constructor",
+          "parameters": [
+            {
+              "type": "int",
+              "name": "$size",
+              "required": false,
+              "default": 32
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "generate",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "random_bytes($length);\nbin2hex($string);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Helpers\\Email",
+      "source": {
+        "path": "www/medusa/Helpers/Email.php",
+        "doc": "ai-skills/medusa-framework-docs/08-helpers-05-helper-email.md"
+      },
+      "project_usage": {
+        "project_code_api": true,
+        "use_as_helper": true
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "constructor",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$email",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "get",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "string"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "isValid",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": [
+            {
+              "pattern": "filter_var($email, FILTER_VALIDATE_EMAIL);"
+            }
+          ]
+        },
+        {
+          "name": "isFake",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Helpers\\Phone",
+      "source": {
+        "path": "www/medusa/Helpers/Phone.php",
+        "doc": "ai-skills/medusa-framework-docs/08-helpers-06-helper-phone.md"
+      },
+      "project_usage": {
+        "project_code_api": true,
+        "use_as_helper": true
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "constructor",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$phone",
+              "required": true
+            },
+            {
+              "type": "string",
+              "name": "$format",
+              "required": false,
+              "default": "+x xxx xxx-xx-xx"
+            },
+            {
+              "type": "string",
+              "name": "$countryCode",
+              "required": false,
+              "default": "7"
+            },
+            {
+              "type": "int",
+              "name": "$length",
+              "required": false,
+              "default": 11
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "prepareForSave",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "?string"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "prepareForOutput",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "?string"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "isValid",
+          "call_style": "instance_method",
+          "parameters": [],
+          "returns": {
+            "type": "bool"
+          },
+          "replaces_raw": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Helpers\\Frontend",
+      "source": {
+        "path": "www/medusa/Helpers/Frontend.php",
+        "doc": "ai-skills/medusa-framework-docs/08-helpers-07-helper-frontend.md"
+      },
+      "project_usage": {
+        "preferred_for_project_frontend_backend_contract": true,
+        "react_runtime_requires_explicit_user_request": true,
+        "factory_for": [
+          "Medusa\\Helpers\\Frontend\\Twig",
+          "Medusa\\Helpers\\Frontend\\Vite"
+        ]
+      },
+      "methods": [
+        {
+          "name": "twig",
+          "call_style": "static_factory",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$entity",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "Medusa\\Helpers\\Frontend\\Twig"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "vite",
+          "call_style": "static_factory",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$entity",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "Medusa\\Helpers\\Frontend\\Vite"
+          },
+          "replaces_raw": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Helpers\\Frontend\\Twig",
+      "source": {
+        "path": "www/medusa/Helpers/Frontend/Twig.php",
+        "doc": "ai-skills/medusa-framework-docs/08-helpers-08-helper-frontend-twig.md"
+      },
+      "project_usage": {
+        "created_by": "Medusa\\Helpers\\Frontend::twig($entity)",
+        "direct_constructor_preferred": false
+      },
+      "methods": [
+        {
+          "name": "autoWith",
+          "call_style": "static",
+          "parameters": [
+            {
+              "type": "Medusa\\Helpers\\Frontend\\Vite",
+              "name": "$object",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "__construct",
+          "call_style": "constructor_not_preferred_direct",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$entity",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "include",
+          "call_style": "instance_method_from_frontend_helper",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$name",
+              "required": true
+            },
+            {
+              "type": "array",
+              "name": "$data",
+              "required": false,
+              "default": []
+            }
+          ],
+          "returns": {
+            "type": "self"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "with",
+          "call_style": "instance_method_from_frontend_helper",
+          "parameters": [
+            {
+              "type": "Medusa\\Helpers\\Frontend\\Vite",
+              "name": "$object",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "self"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "html",
+          "call_style": "instance_method_from_frontend_helper",
+          "parameters": [
+            {
+              "type": "bool",
+              "name": "$toString",
+              "required": false,
+              "default": false
+            }
+          ],
+          "returns": {
+            "type": "array|string"
+          },
+          "replaces_raw": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "fqcn": "Medusa\\Helpers\\Frontend\\Vite",
+      "source": {
+        "path": "www/medusa/Helpers/Frontend/Vite.php",
+        "doc": "ai-skills/medusa-framework-docs/08-helpers-09-helper-frontend-vite.md"
+      },
+      "project_usage": {
+        "created_by": "Medusa\\Helpers\\Frontend::vite($entity)",
+        "direct_constructor_preferred": false
+      },
+      "methods": [
+        {
+          "name": "__construct",
+          "call_style": "constructor_not_preferred_direct",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$entity",
+              "required": true
+            }
+          ],
+          "returns": {
+            "type": "void"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "include",
+          "call_style": "instance_method_from_frontend_helper",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "$name",
+              "required": true
+            },
+            {
+              "type": "array",
+              "name": "$data",
+              "required": false,
+              "default": []
+            }
+          ],
+          "returns": {
+            "type": "self"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "preload",
+          "call_style": "instance_method_from_frontend_helper",
+          "parameters": [
+            {
+              "type": "bool",
+              "name": "$toString",
+              "required": false,
+              "default": false
+            }
+          ],
+          "returns": {
+            "type": "array|string"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "css",
+          "call_style": "instance_method_from_frontend_helper",
+          "parameters": [
+            {
+              "type": "bool",
+              "name": "$toString",
+              "required": false,
+              "default": false
+            }
+          ],
+          "returns": {
+            "type": "array|string"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "js",
+          "call_style": "instance_method_from_frontend_helper",
+          "parameters": [
+            {
+              "type": "bool",
+              "name": "$toString",
+              "required": false,
+              "default": false
+            }
+          ],
+          "returns": {
+            "type": "array|string"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "json",
+          "call_style": "instance_method_from_frontend_helper",
+          "parameters": [
+            {
+              "type": "bool",
+              "name": "$toString",
+              "required": false,
+              "default": false
+            }
+          ],
+          "returns": {
+            "type": "array|string"
+          },
+          "replaces_raw": []
+        },
+        {
+          "name": "html",
+          "call_style": "instance_method_from_frontend_helper",
+          "parameters": [
+            {
+              "type": "bool",
+              "name": "$toString",
+              "required": false,
+              "default": false
+            }
+          ],
+          "returns": {
+            "type": "array|string"
+          },
+          "replaces_raw": []
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "fqcn": "\\env",
+      "source": {
+        "path": "www/medusa/functions/core.php",
+        "doc": "ai-skills/medusa-framework-docs/09-functions-01-function-env.md"
+      },
+      "project_usage": {
+        "use_as_project_helper_function": true
+      },
+      "function": {
+        "name": "env",
+        "call_style": "function",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "$key",
+            "required": true
+          }
+        ],
+        "returns": {
+          "type": "mixed"
+        },
+        "replaces_raw": [
+          {
+            "pattern": "$_ENV[$key];"
+          }
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "fqcn": "\\include_file",
+      "source": {
+        "path": "www/medusa/functions/file.php",
+        "doc": "ai-skills/medusa-framework-docs/09-functions-02-function-include-file.md"
+      },
+      "project_usage": {
+        "use_as_project_helper_function": true
+      },
+      "function": {
+        "name": "include_file",
+        "call_style": "function",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "$file",
+            "required": true
+          },
+          {
+            "type": "?\\Closure",
+            "name": "$callback",
+            "required": false,
+            "default": null
+          },
+          {
+            "type": "bool",
+            "name": "$required",
+            "required": false,
+            "default": true
+          }
+        ],
+        "returns": {
+          "type": "mixed"
+        },
+        "replaces_raw": [
+          {
+            "pattern": "require $file;\ninclude $file;\nrequire_once $file;\ninclude_once $file;"
+          }
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "fqcn": "\\get_resource_path",
+      "source": {
+        "path": "www/medusa/functions/file.php",
+        "doc": "ai-skills/medusa-framework-docs/09-functions-03-function-get-resource-path.md"
+      },
+      "project_usage": {
+        "use_as_project_helper_function": true
+      },
+      "function": {
+        "name": "get_resource_path",
+        "call_style": "function",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "$file",
+            "required": true
+          }
+        ],
+        "returns": {
+          "type": "string"
+        },
+        "replaces_raw": [
+          {
+            "pattern": "filemtime($filename);"
+          }
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "fqcn": "\\normalize_value",
+      "source": {
+        "path": "www/medusa/functions/value.php",
+        "doc": "ai-skills/medusa-framework-docs/09-functions-04-function-normalize-value.md"
+      },
+      "project_usage": {
+        "use_as_project_helper_function": true
+      },
+      "function": {
+        "name": "normalize_value",
+        "call_style": "function",
+        "parameters": [
+          {
+            "type": "mixed",
+            "name": "$value",
+            "required": true
+          }
+        ],
+        "returns": {
+          "type": "mixed"
+        },
+        "replaces_raw": [
+          {
+            "pattern": "trim($string);\nsettype($var, $type);"
+          }
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "fqcn": "\\normalize_bool",
+      "source": {
+        "path": "www/medusa/functions/value.php",
+        "doc": "ai-skills/medusa-framework-docs/09-functions-05-function-normalize-bool.md"
+      },
+      "project_usage": {
+        "use_as_project_helper_function": true
+      },
+      "function": {
+        "name": "normalize_bool",
+        "call_style": "function",
+        "parameters": [
+          {
+            "type": "mixed",
+            "name": "$value",
+            "required": true
+          }
+        ],
+        "returns": {
+          "type": "?bool"
+        },
+        "replaces_raw": []
+      }
+    },
+    {
+      "type": "function",
+      "fqcn": "\\normalize_permission_mode",
+      "source": {
+        "path": "www/medusa/functions/value.php",
+        "doc": "ai-skills/medusa-framework-docs/09-functions-06-function-normalize-permission-mode.md"
+      },
+      "project_usage": {
+        "use_as_project_helper_function": true
+      },
+      "function": {
+        "name": "normalize_permission_mode",
+        "call_style": "function",
+        "parameters": [
+          {
+            "type": "int|string",
+            "name": "$value",
+            "required": true
+          }
+        ],
+        "returns": {
+          "type": "int"
+        },
+        "replaces_raw": [
+          {
+            "pattern": "octdec($octal_string);"
+          }
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "fqcn": "\\decline_word",
+      "source": {
+        "path": "www/medusa/functions/text.php",
+        "doc": "ai-skills/medusa-framework-docs/09-functions-07-function-decline-word.md"
+      },
+      "project_usage": {
+        "use_as_project_helper_function": true
+      },
+      "function": {
+        "name": "decline_word",
+        "call_style": "function",
+        "parameters": [
+          {
+            "type": "int",
+            "name": "$number",
+            "required": true
+          },
+          {
+            "type": "array",
+            "name": "$forms",
+            "required": true
+          }
+        ],
+        "returns": {
+          "type": "string"
+        },
+        "replaces_raw": []
+      }
+    },
+    {
+      "type": "function",
+      "fqcn": "\\convert_datetime_to_local",
+      "source": {
+        "path": "www/medusa/functions/date.php",
+        "doc": "ai-skills/medusa-framework-docs/09-functions-08-function-convert-datetime-to-local.md"
+      },
+      "project_usage": {
+        "use_as_project_helper_function": true
+      },
+      "function": {
+        "name": "convert_datetime_to_local",
+        "call_style": "function",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "$date",
+            "required": true
+          }
+        ],
+        "returns": {
+          "type": "string"
+        },
+        "replaces_raw": [
+          {
+            "pattern": "\\DateTime::format($format);"
+          }
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "fqcn": "\\array_change_key_case_recursive",
+      "source": {
+        "path": "www/medusa/functions/array.php",
+        "doc": "ai-skills/medusa-framework-docs/09-functions-09-function-array-change-key-case-recursive.md"
+      },
+      "project_usage": {
+        "use_as_project_helper_function": true
+      },
+      "function": {
+        "name": "array_change_key_case_recursive",
+        "call_style": "function",
+        "parameters": [
+          {
+            "type": "array",
+            "name": "$array",
+            "required": true
+          },
+          {
+            "type": "mixed",
+            "name": "$case",
+            "required": false,
+            "default": 0,
+            "default_constant": "CASE_LOWER"
+          }
+        ],
+        "returns": {
+          "type": "array"
+        },
+        "replaces_raw": []
+      }
+    },
+    {
+      "type": "function",
+      "fqcn": "\\array_remove_empty_keys_recursive",
+      "source": {
+        "path": "www/medusa/functions/array.php",
+        "doc": "ai-skills/medusa-framework-docs/09-functions-10-function-array-remove-empty-keys-recursive.md"
+      },
+      "project_usage": {
+        "use_as_project_helper_function": true
+      },
+      "function": {
+        "name": "array_remove_empty_keys_recursive",
+        "call_style": "function",
+        "parameters": [
+          {
+            "type": "array",
+            "name": "$array",
+            "required": true
+          }
+        ],
+        "returns": {
+          "type": "array"
+        },
+        "replaces_raw": []
+      }
+    },
+    {
+      "type": "function",
+      "fqcn": "\\array_set",
+      "source": {
+        "path": "www/medusa/functions/array.php",
+        "doc": "ai-skills/medusa-framework-docs/09-functions-11-function-array-set.md"
+      },
+      "project_usage": {
+        "use_as_project_helper_function": true
+      },
+      "function": {
+        "name": "array_set",
+        "call_style": "function",
+        "parameters": [
+          {
+            "type": "array",
+            "name": "$array",
+            "by_reference": true,
+            "signature_fragment": "array &$array",
+            "required": true
+          },
+          {
+            "type": "string",
+            "name": "$key",
+            "required": true
+          },
+          {
+            "type": "mixed",
+            "name": "$value",
+            "required": true
+          }
+        ],
+        "returns": {
+          "type": "array"
+        },
+        "replaces_raw": []
+      }
+    },
+    {
+      "type": "function",
+      "fqcn": "\\array_get",
+      "source": {
+        "path": "www/medusa/functions/array.php",
+        "doc": "ai-skills/medusa-framework-docs/09-functions-12-function-array-get.md"
+      },
+      "project_usage": {
+        "use_as_project_helper_function": true
+      },
+      "function": {
+        "name": "array_get",
+        "call_style": "function",
+        "parameters": [
+          {
+            "type": "array",
+            "name": "$array",
+            "required": true
+          },
+          {
+            "type": "string",
+            "name": "$key",
+            "required": true
+          }
+        ],
+        "returns": {
+          "type": "mixed"
+        },
+        "replaces_raw": []
+      }
+    },
+    {
+      "type": "function",
+      "fqcn": "\\array_unset",
+      "source": {
+        "path": "www/medusa/functions/array.php",
+        "doc": "ai-skills/medusa-framework-docs/09-functions-13-function-array-unset.md"
+      },
+      "project_usage": {
+        "use_as_project_helper_function": true
+      },
+      "function": {
+        "name": "array_unset",
+        "call_style": "function",
+        "parameters": [
+          {
+            "type": "array",
+            "name": "$array",
+            "by_reference": true,
+            "signature_fragment": "array &$array",
+            "required": true
+          },
+          {
+            "type": "mixed",
+            "name": "$key",
+            "required": true
+          }
+        ],
+        "returns": {
+          "type": "void"
+        },
+        "replaces_raw": []
+      }
+    },
+    {
+      "type": "function",
+      "fqcn": "\\array_isset",
+      "source": {
+        "path": "www/medusa/functions/array.php",
+        "doc": "ai-skills/medusa-framework-docs/09-functions-14-function-array-isset.md"
+      },
+      "project_usage": {
+        "use_as_project_helper_function": true
+      },
+      "function": {
+        "name": "array_isset",
+        "call_style": "function",
+        "parameters": [
+          {
+            "type": "array",
+            "name": "$array",
+            "required": true
+          },
+          {
+            "type": "string",
+            "name": "$key",
+            "required": true
+          }
+        ],
+        "returns": {
+          "type": "bool"
+        },
+        "replaces_raw": []
+      }
+    },
+    {
+      "type": "constant",
+      "fqcn": "\\ROOT_PATH",
+      "source": {
+        "path": "www/medusa/constants.php",
+        "doc": "ai-skills/medusa-framework-docs/10-constants-01-constants.md"
+      },
+      "project_usage": {
+        "use_constant": true,
+        "do_not_hardcode_literal": true
+      },
+      "constant": {
+        "name": "ROOT_PATH",
+        "call_style": "global_constant",
+        "value": "/"
+      }
+    },
+    {
+      "type": "constant",
+      "fqcn": "\\ROOT_FULL_PATH",
+      "source": {
+        "path": "www/medusa/constants.php",
+        "doc": "ai-skills/medusa-framework-docs/10-constants-01-constants.md"
+      },
+      "project_usage": {
+        "use_constant": true,
+        "do_not_hardcode_literal": true
+      },
+      "constant": {
+        "name": "ROOT_FULL_PATH",
+        "call_style": "global_constant",
+        "example": "/var/www/html",
+        "value_source": "runtime realpath(dirname('www/medusa/constants.php') . '/../')"
+      }
+    }
+  ]
+}

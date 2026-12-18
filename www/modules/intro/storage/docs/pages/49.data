@@ -1,0 +1,51 @@
+<h1>include_file</h1>
+<p>
+  Функция <code>include_file($file, $callback = null, $required = true)</code> подключает файл и при необходимости
+  передаёт результат в callback.
+</p>
+<ul>
+  <li><code>$file</code> — путь к файлу относительно <code>ROOT_FULL_PATH</code>;</li>
+  <li><code>$callback</code> — необязательная функция обратного вызова;</li>
+  <li><code>$required</code> — признак обязательного файла.</li>
+</ul>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    По умолчанию файл считается обязательным. Если файл не найден и <code>$required = true</code>, функция выбросит
+    исключение <code>RuntimeException</code> с текстом <code>Required file not found: {file}</code>.
+  </p>
+  <p>
+    Если файл не найден и <code>$required = false</code>, функция вернёт <code>null</code>, передаст в callback флаг
+    <code>false</code> и запишет исключение <code>RuntimeException</code> с текстом <code>File not found: {file}</code>
+    в журнал с помощью функции <code>write_log_throwable()</code>.
+  </p>
+</aside>
+
+<h2>Пример с callback</h2>
+<pre><code class="language-php">include_file('/app/lang/ru/main.php', function (bool $status, $data) {
+    if ($status) {
+        echo 'Файл "/app/lang/ru/main.php" подключён';
+        echo PHP_EOL;
+        echo 'Содержимое файла: ' . print_r($data, true);
+    } else {
+        echo 'Не удалось подключить файл "/app/lang/ru/main.php"';
+    }
+});</code></pre>
+<p>
+  В callback передаются два аргумента: флаг успешного подключения <code>$status</code> и любое значение
+  <code>$data</code>, которое вернул подключаемый файл.
+</p>
+
+<h2>Пример без callback</h2>
+<pre><code class="language-php">$messages = include_file('/app/lang/ru/main.php');
+
+echo 'Содержимое файла: ' . print_r($messages, true);</code></pre>
+
+<h2>Необязательный файл</h2>
+<pre><code class="language-php">$messages = include_file('/app/lang/ru/optional.php', function (bool $status, $data) {
+    if (!$status) {
+        echo 'Необязательный файл не найден';
+    }
+}, false);
+
+echo 'Содержимое файла: ' . print_r($messages, true);</code></pre>

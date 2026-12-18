@@ -1,0 +1,150 @@
+<h1>Файлы</h1>
+<p>
+  <code>Medusa\Storage\File</code> предоставляет методы для создания, чтения, записи, загрузки и удаления файлов в
+  хранилище приложения.
+</p>
+<aside data-callout="warning">
+  <strong>Внимание</strong>
+  <p>По умолчанию файлы создаются внутри каталога <code>www/storage/</code>.</p>
+  <p>
+    При необходимости базовый путь можно изменить через параметр <code>STORAGE_ROOT_PATH</code> в файле
+    <code>.env</code>.
+  </p>
+</aside>
+
+<h2>Инициализация</h2>
+<p>Создайте экземпляр класса и передайте в конструктор имя директории и имя файла:</p>
+<pre><code class="language-php">use Medusa\Storage\File;
+
+$file = new File('reports', 'march-report.txt');</code></pre>
+<p>После этого вы сможете работать с файлом через переменную <code>$file</code>.</p>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Класс рассчитан на уже инициализированное приложение: к моменту создания объекта должны быть доступны
+    <code>ROOT_FULL_PATH</code> и параметр <code>STORAGE_ROOT_PATH</code>. Если они не определены, конструктор выбросит
+    исключение:
+  </p>
+  <ul>
+    <li>
+      <code>LogicException</code> с текстом <code>ROOT_FULL_PATH is not defined</code>, если константа
+      <code>ROOT_FULL_PATH</code> не инициализирована;
+    </li>
+    <li>
+      <code>LogicException</code> с текстом <code>STORAGE_ROOT_PATH is not configured</code>, если параметр
+      <code>STORAGE_ROOT_PATH</code> не настроен.
+    </li>
+  </ul>
+  <p>
+    Класс <code>File</code> работает только с файлами. Директория <code>reports/</code> должна уже существовать к
+    моменту создания файла.
+  </p>
+</aside>
+
+<h2>Создание файла</h2>
+<pre><code class="language-php">$created = $file->create();
+
+if ($created) {
+    echo 'Файл "march-report.txt" создан';
+} else {
+    echo 'Не удалось создать файл "march-report.txt"';
+}</code></pre>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    После успешного создания метод пытается установить права доступа из <code>STORAGE_FILE_PERMISSIONS</code>. Если
+    установка прав доступа завершится ошибкой, будет выброшено исключение <code>RuntimeException</code> с текстом
+    <code>File permission set error: {file}</code>.
+  </p>
+</aside>
+
+<h2>Запись данных в файл</h2>
+<p>Для записи используйте метод <code>$file->write($content, $isOverwrite = true)</code>.</p>
+<pre><code class="language-php">$written = $file->write('Отчёт за март готов к отправке.', false);
+
+if ($written) {
+    echo 'Данные записаны в файл "march-report.txt"';
+} else {
+    echo 'Не удалось записать данные в файл "march-report.txt"';
+}</code></pre>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Метод <code>$file->write($content, $isOverwrite = true)</code> работает только с уже существующим файлом. Если
+    файла ещё нет, будет выброшено исключение <code>RuntimeException</code> с текстом <code>File does not exist:
+      {file}</code>.
+  </p>
+</aside>
+
+<h2>Загрузка файла</h2>
+<pre><code class="language-php">$uploaded = $file->upload('/tmp/phpho5g748g59g0epQZc4S');
+
+if ($uploaded) {
+    echo 'Файл "march-report.txt" загружен';
+} else {
+    echo 'Не удалось загрузить файл "march-report.txt"';
+}</code></pre>
+<aside data-callout="warning">
+  <strong>Внимание</strong>
+  <p>
+    Файл <code>march-report.txt</code> не должен физически существовать в целевой директории на момент загрузки.
+  </p>
+</aside>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Метод <code>$file->upload($file)</code> ожидает существующий исходный файл. Если исходный файл не найден, будет
+    выброшено исключение <code>InvalidArgumentException</code> с текстом <code>Source file does not exist:
+      {file}</code>, а если целевой файл уже существует, будет выброшено исключение <code>RuntimeException</code> с
+    текстом <code>Target file already exists: {file}</code>.
+  </p>
+  <p>
+    После успешного копирования метод также пытается установить права доступа из <code>STORAGE_FILE_PERMISSIONS</code>.
+    Ошибка на этом этапе приводит к исключению <code>RuntimeException</code> с текстом <code>File permission set error:
+      {file}</code>.
+  </p>
+</aside>
+
+<h2>Проверка существования файла</h2>
+<pre><code class="language-php">$exists = $file->exists();
+
+if ($exists) {
+    echo 'Файл "march-report.txt" существует';
+} else {
+    echo 'Файл "march-report.txt" не существует';
+}</code></pre>
+
+<h2>Получение полного пути</h2>
+<pre><code class="language-php">$filePath = $file->path();
+
+echo $filePath;</code></pre>
+
+<h2>Чтение содержимого файла</h2>
+<pre><code class="language-php">try {
+    $content = $file->read();
+
+    if (is_string($content)) {
+        echo $content;
+    } else {
+        echo 'Не удалось прочитать файл "march-report.txt"';
+    }
+} catch (RuntimeException $exception) {
+    echo 'Файл "march-report.txt" не существует';
+}</code></pre>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Метод <code>$file->read()</code> возвращает содержимое файла строкой. Если файл не существует, метод выбрасывает
+    <code>RuntimeException</code> с текстом <code>File does not exist: {file}</code>. Если существующий файл не удалось
+    прочитать через <code>file_get_contents()</code>, метод вернёт <code>false</code>.
+  </p>
+</aside>
+
+<h2>Удаление файла</h2>
+<pre><code class="language-php">$removed = $file->remove();
+
+if ($removed) {
+    echo 'Файл "march-report.txt" удалён';
+} else {
+    echo 'Не удалось удалить файл "march-report.txt"';
+}</code></pre>

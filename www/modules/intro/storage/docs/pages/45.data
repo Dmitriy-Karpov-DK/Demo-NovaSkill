@@ -1,0 +1,70 @@
+<h1>Frontend-фасад</h1>
+<p>
+  <code>Medusa\Helpers\Frontend</code> — фасад для создания frontend-helper-объектов <code>Twig</code> и
+  <code>Vite</code>.
+</p>
+
+<h2>Назначение фасада</h2>
+<p>
+  Класс используется как единая точка входа в helper-слой frontend. Фасад не выполняет рендер и не формирует теги
+  самостоятельно: он создаёт и возвращает экземпляры <code>Medusa\Helpers\Frontend\Twig</code> и
+  <code>Medusa\Helpers\Frontend\Vite</code>.
+</p>
+
+<h2>Создание Twig</h2>
+<p>
+  Создание объекта Twig выполняется методом <code>Frontend::twig($entity)</code>, где <code>$entity</code> — имя
+  каталога внутри одного из зарегистрированных source-каталогов frontend из <code>www/config/frontend.json</code>:
+</p>
+<pre><code class="language-php">use Medusa\Helpers\Frontend;
+
+$twig = Frontend::twig('themes');</code></pre>
+<p>
+  Метод <code>twig()</code> возвращает объект <code>Medusa\Helpers\Frontend\Twig</code>.
+</p>
+
+<h2>Создание Vite</h2>
+<p>
+  Создание объекта Vite выполняется методом <code>Frontend::vite($entity)</code>, где <code>$entity</code> — имя
+  каталога внутри одного из зарегистрированных source-каталогов frontend из <code>www/config/frontend.json</code>:
+</p>
+<pre><code class="language-php">use Medusa\Helpers\Frontend;
+
+$vite = Frontend::vite('themes');</code></pre>
+<p>
+  Метод <code>vite()</code> возвращает объект <code>Medusa\Helpers\Frontend\Vite</code>.
+</p>
+
+<h2>Совместное использование</h2>
+<p>
+  Через фасад можно собрать страницу в смешанном подходе: зарегистрировать Twig-шаблон, подключить Vite-фрагменты и
+  получить итоговый HTML.
+</p>
+<pre><code class="language-php">use Medusa\Helpers\Frontend;
+
+$html = Frontend::twig('themes')
+    ->include('default', [
+        'html' => [
+            'lang' => 'ru',
+        ],
+        'head' => [
+            'title' => 'Приветствие',
+        ],
+    ])
+    ->with(
+        Frontend::vite('themes')->include('default', [
+            'title' => 'Добро пожаловать!',
+            'subTitle' => 'Это страница приветствия!',
+        ])
+    )
+    ->html(true);</code></pre>
+
+<h2>Связанные страницы</h2>
+<ul>
+  <li>
+    <strong>Помощники -&gt; Twig</strong> — подробное описание <code>Medusa\Helpers\Frontend\Twig</code>;
+  </li>
+  <li>
+    <strong>Помощники -&gt; Vite</strong> — подробное описание <code>Medusa\Helpers\Frontend\Vite</code>.
+  </li>
+</ul>

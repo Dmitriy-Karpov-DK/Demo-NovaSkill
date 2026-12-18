@@ -1,0 +1,219 @@
+<h1>Модули</h1>
+<p>
+  Модули размещаются в каталоге <code>www/modules/</code>. Каждый прямой подкаталог <code><module_name></code>
+  этого каталога считается отдельным модулем и подключается фреймворком во время bootstrap.
+</p>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Модули подключаются в алфавитном порядке имён каталогов. Если порядок между модулями важен, учитывайте его при
+    именовании каталогов.
+  </p>
+</aside>
+
+<h2>Структура модуля</h2>
+<p>
+  Файлы модуля описаны в таблице ниже. Файлы карты модуля перечислены в порядке, в котором их формирует фреймворк.
+</p>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Файлы, помеченные в таблице как обязательные, должны быть в каждом модуле. Если в каком-то PHP-слое модулю пока
+    нечего подключать, оставьте соответствующий файл пустым с открывающим тегом <code><?php</code>. Для
+    <code>config/frontend.json</code> используйте корректный JSON.
+  </p>
+</aside>
+<table>
+  <thead>
+    <tr>
+      <th>Объект</th>
+      <th>Назначение</th>
+      <th>Обязателен</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>constants.php</code></td>
+      <td>Константы модуля.</td>
+      <td>Да</td>
+    </tr>
+    <tr>
+      <td><code>functions.php</code></td>
+      <td>Функции модуля.</td>
+      <td>Да</td>
+    </tr>
+    <tr>
+      <td><code>config/module.php</code></td>
+      <td>PHP-конфигурация модуля.</td>
+      <td>Да</td>
+    </tr>
+    <tr>
+      <td><code>config/frontend.json</code></td>
+      <td>Дополнительные source-каталоги и Vite-алиасы frontend-слоя модуля.</td>
+      <td>Да</td>
+    </tr>
+    <tr>
+      <td><code>init.php</code></td>
+      <td>Пользовательский bootstrap-файл модуля.</td>
+      <td>Да</td>
+    </tr>
+    <tr>
+      <td><code>routes/api.php</code></td>
+      <td>API-маршруты модуля.</td>
+      <td>Да</td>
+    </tr>
+    <tr>
+      <td><code>routes/web.php</code></td>
+      <td>Web-маршруты модуля.</td>
+      <td>Да</td>
+    </tr>
+    <tr>
+      <td><code>composer.json</code></td>
+      <td>Composer-файл модуля.</td>
+      <td>Нет</td>
+    </tr>
+    <tr>
+      <td><code>package.json</code></td>
+      <td>npm-файл модуля.</td>
+      <td>Нет</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Зависимости модуля</h2>
+<p>
+  Для PHP-зависимостей модуля добавьте <code>composer.json</code>: корневой Composer merge-plugin подключает
+  <code>modules/*/composer.json</code>. Для frontend-зависимостей добавьте <code>package.json</code>: корневые npm
+  workspaces подключают <code>modules/*</code>.
+</p>
+
+<h3>composer.json</h3>
+<pre><code class="language-json">{
+    "name": "modules/example",
+    "type": "library",
+    "require": {
+    }
+}</code></pre>
+
+<h3>package.json</h3>
+<pre><code class="language-json">{
+  "name": "@modules/example",
+  "private": true,
+  "dependencies": {
+  }
+}</code></pre>
+
+<h2>Примеры файлов</h2>
+<p>
+  Минимальные примеры ниже показывают только файлы из карты модуля.
+</p>
+
+<h3>constants.php</h3>
+<pre><code class="language-php"><?php
+
+define('MODULE_EXAMPLE_ROOT_PATH', '/modules/example');
+define('MODULE_EXAMPLE_ROOT_FULL_PATH', ROOT_FULL_PATH . MODULE_EXAMPLE_ROOT_PATH);</code></pre>
+
+<h3>functions.php</h3>
+<pre><code class="language-php"><?php</code></pre>
+
+<h3>config/module.php</h3>
+<pre><code class="language-php"><?php
+
+$_ENV['LOADER_ASSOC_NAMESPACE_DIRECTORY']['Example'] = MODULE_EXAMPLE_ROOT_PATH . '/classes';</code></pre>
+
+<h3>config/frontend.json</h3>
+<p>
+  Модульный frontend-конфиг добавляет source-каталоги и Vite-алиасы модуля.
+</p>
+<pre><code class="language-json">{
+  "src": [
+    {
+      "path": "/modules/example/frontend",
+      "twig": {
+        "entries": [
+          "index.html.twig",
+          "index.html",
+          "template.html.twig",
+          "template.html",
+          "view.html.twig",
+          "view.html"
+        ]
+      },
+      "vite": {
+        "entries": [
+          "entry.js",
+          "entry.jsx",
+          "entry.ts",
+          "entry.tsx"
+        ]
+      }
+    }
+  ],
+  "vite": {
+    "alias": {
+      "@shared_module_example": "/modules/example/frontend/_shared"
+    }
+  }
+}</code></pre>
+<aside data-callout="tip">
+  <strong>Для справки</strong>
+  <p>
+    Для frontend-файлов модуля действует общий контракт frontend/backend: Поиск Twig-шаблонов и Vite entry выполняется
+    внутри каталогов из <code>src[].path</code>, а маршруты или контроллеры подключают их через
+    <code>Frontend::twig(...)</code> и <code>Frontend::vite(...)</code>.
+  </p>
+</aside>
+
+<h3>init.php</h3>
+<pre><code class="language-php"><?php
+
+use Medusa\Lang\Loc;
+
+Loc::addFile(MODULE_EXAMPLE_ROOT_PATH . '/lang/ru/example.php');
+</code></pre>
+
+<h3>routes/api.php</h3>
+<pre><code class="language-php"><?php</code></pre>
+
+<h3>routes/web.php</h3>
+<pre><code class="language-php"><?php
+
+use Medusa\Helpers\Frontend;
+use Medusa\Http\Response;
+use Medusa\Http\Route;
+
+Route::get('/example', function () {
+    return new Response\Html(
+        Frontend::twig('example')
+            ->include('page', [
+                'html' => [
+                    'lang' => 'ru',
+                ],
+                'head' => [
+                    'title' => 'Example',
+                ],
+            ])
+            ->with(
+                Frontend::vite('example')->include('page', [
+                    'title' => 'Welcome',
+                ])
+            )
+            ->html(true),
+        200, false
+    );
+});</code></pre>
+
+<h2>Порядок подключения</h2>
+<ol>
+  <li>Фреймворк собирает список каталогов из <code>www/modules/</code>.</li>
+  <li>Подключаются <code>constants.php</code> и <code>functions.php</code> каждого модуля.</li>
+  <li>Подключается <code>config/module.php</code> каждого модуля.</li>
+  <li>Подключается <code>init.php</code> каждого модуля.</li>
+  <li>
+    Для HTTP-запросов читается <code>config/frontend.json</code> каждого модуля: учитываются <code>src</code> и
+    <code>vite.alias</code>.
+  </li>
+  <li>Перед корневыми маршрутами подключаются <code>routes/api.php</code> и <code>routes/web.php</code> каждого модуля.
+  </li>
+</ol>

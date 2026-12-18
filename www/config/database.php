@@ -1,0 +1,18 @@
+<?php
+
+$_ENV['BOOTSTRAP_PDO_AUTOCONNECT'] = false;
+$_ENV['PDO_TYPE'] = 'mysql';
+$_ENV['PDO_HOST'] = 'db';
+$_ENV['PDO_PORT'] = 3306;
+$_ENV['PDO_NAME'] = 'app';
+$_ENV['PDO_CHARSET'] = 'utf8mb4';
+$_ENV['PDO_USER'] = 'medusa';
+$_ENV['PDO_PASSWORD'] = 'medusa';
+$_ENV['PDO_OPTIONS'] = [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    PDO::ATTR_EMULATE_PREPARES => true,
+];
+
+$_ENV['DB_WAIT_TIMEOUT'] = 300;
+$_ENV['DB_SET_UTC_TIME_ZONE'] = true;

@@ -1,0 +1,69 @@
+<h1>Почтовые шаблоны</h1>
+<p>
+  Для почтовых шаблонов используйте <code>Medusa\Frontend\TwigView</code>.
+</p>
+
+<h2>Структура Twig-шаблона</h2>
+<p>
+  Разместите шаблон в frontend-каталоге, например:
+  <code>www/frontend/mail/successful_registration/index.html.twig</code>:
+</p>
+<pre><code class="language-html"><!doctype html>
+<html lang="{{ lang | default('en') }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title | default('Page') }}</title>
+</head>
+<body>
+<div style="max-width: 500px; padding-left: 5px; padding-right: 5px; ">
+{% if caption %}
+  <h1 style="padding-top: 26px; margin: 0;  font-size: 32px; font-weight: 700; line-height: 39px;">
+    {{ caption }}
+  </h1>
+{% endif %}
+{% if message %}
+  <p style="margin: 0; font-size: 16px; line-height: 19px; padding-top: 13px;">
+    {{ message }}
+  </p>
+{% endif %}
+{% if comment %}
+  <p style="padding-top: 35px; padding-bottom: 34px; margin: 0; font-size: 16px; line-height: 19px">
+    {{ comment }}
+  </p>
+{% endif %}
+</div>
+</body>
+</html></code></pre>
+
+<h2>Рендер шаблона в HTML</h2>
+<pre><code class="language-php">use Medusa\Frontend;
+
+$twigView = Frontend\TwigView::from('mail');
+$result = $twigView->render('successful_registration', [
+    'lang' => 'ru',
+    'title' => 'Почтовый шаблон регистрации',
+    'caption' => 'Спасибо за регистрацию!',
+    'message' => 'Ваш аккаунт уже готов к работе.',
+    'comment' => 'Теперь вы можете войти в личный кабинет и настроить профиль.',
+]);
+
+$html = $result->html;</code></pre>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    В HTTP-запросах source-путь для <code>TwigView</code> регистрируется bootstrap автоматически. В CLI после
+    подключения <code>www/medusa/index.php</code> frontend-слой не инициализируется, поэтому перед рендером почтового
+    шаблона нужно вручную зарегистрировать нужный source-путь и список имён Twig-файлов, например
+    <code>Medusa\Frontend\TwigView::addSrcPath(new Medusa\Frontend\Path('/frontend'))</code> и
+    <code>Medusa\Frontend\TwigView::setEntries(['mail-template.html.twig', 'mail-template.html'])</code>.
+  </p>
+</aside>
+<aside data-callout="tip">
+  <strong>Подсказка</strong>
+  <p>
+    Файл шаблона выбирается по списку <code>src[].twig.entries</code> из <code>www/config/frontend.json</code>. В
+    штатной конфигурации список содержит <code>index.html.twig</code>, <code>index.html</code>,
+    <code>template.html.twig</code>, <code>template.html</code>, <code>view.html.twig</code> и <code>view.html</code>.
+  </p>
+</aside>

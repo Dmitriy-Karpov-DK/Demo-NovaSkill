@@ -1,0 +1,118 @@
+<h1>Изображения</h1>
+<p>
+  <code>Medusa\Storage\Image</code> предоставляет методы для базовой обработки изображений: обрезки, изменения размера,
+  сохранения и вывода в браузер.
+</p>
+
+<h2>Инициализация</h2>
+<p>Создайте экземпляр класса и передайте в конструктор имя директории и имя файла:</p>
+<pre><code class="language-php">use Medusa\Storage\Image;
+
+$image = new Image('avatars', 'photo-1');</code></pre>
+<p>После этого вы сможете работать с изображением через переменную <code>$image</code>.</p>
+
+<aside data-callout="warning">
+  <strong>Внимание</strong>
+  <p>
+    Файл, который вы передаёте в конструктор, должен уже существовать в указанной директории.
+  </p>
+  <p>
+    По умолчанию поиск изображений выполняется внутри каталога <code>www/storage/</code>. При необходимости базовый путь
+    можно изменить через параметр <code>STORAGE_ROOT_PATH</code> в файле <code>.env</code>.
+  </p>
+</aside>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Класс использует расширение <code>Imagick</code> и storage-конфигурацию приложения. Конструктор <code>Image</code>
+    сразу создаёт объекты <code>Medusa\Storage\Directory</code> и <code>Medusa\Storage\File</code>.
+  </p>
+  <p>
+    Если к этому моменту не определена константа <code>ROOT_FULL_PATH</code> или не настроен параметр
+    <code>STORAGE_ROOT_PATH</code>, из конструкторов <code>Directory</code>/<code>File</code> будут проброшены
+    исключения <code>LogicException</code> с текстами <code>ROOT_FULL_PATH is not defined</code>/<code>STORAGE_ROOT_PATH
+      is not configured</code>.
+  </p>
+</aside>
+<aside data-callout="tip">
+  <strong>Подсказка</strong>
+  <p>
+    Класс работает и с многокадровыми изображениями, например с анимированными GIF. В этом случае операции обрезки и
+    изменения размера применяются ко всем кадрам, а сохранение и вывод выполняются для всей последовательности сразу.
+  </p>
+</aside>
+
+<h2>Обрезка изображения</h2>
+<p>Для обрезки используйте метод <code>$image->crop($width, $height, $x = 0, $y = 0)</code>.</p>
+<pre><code class="language-php">try {
+    $cropped = $image->crop(200, 300, 150, 10);
+
+    if ($cropped) {
+        echo 'Изображение обрезано';
+    } else {
+        throw new \RuntimeException('none');
+    }
+} catch (RuntimeException $exception) {
+    echo "Не удалось обрезать изображение по причине: {$exception->getMessage()}";
+}</code></pre>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    В текущей реализации при ошибке обработки метод выбрасывает исключение <code>RuntimeException</code> с текстом
+    <code>Image crop error: {file}</code>.
+  </p>
+</aside>
+
+<h2>Изменение размера</h2>
+<p>
+  Для изменения размера используйте метод <code>$image->resize($width, $height, $blur = 1, $bestFit = false)</code>.
+</p>
+<pre><code class="language-php">try {
+    $resized = $image->resize(100, 100, 1, true);
+
+    if ($resized) {
+        echo 'Размер изображения изменён';
+    } else {
+        throw new \RuntimeException('none');
+    }
+} catch (RuntimeException $exception) {
+    echo "Не удалось изменить размер изображения по причине: {$exception->getMessage()}";
+}</code></pre>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    В текущей реализации при ошибке обработки метод выбрасывает исключение <code>RuntimeException</code> с текстом
+    <code>Image resize error: {file}</code>.
+  </p>
+</aside>
+
+<h2>Сохранение изменений</h2>
+<pre><code class="language-php">$saved = $image->save();
+
+if ($saved) {
+    echo 'Изменения сохранены';
+} else {
+    echo 'Не удалось сохранить изменения';
+}</code></pre>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Во время сохранения класс создаёт временный файл и меняет права доступа у итогового изображения. Ошибки на этих
+    этапах приводят к исключениям <code>RuntimeException</code> с сообщениями <code>Temporary image file create error:
+      {file}</code>/<code>Image permission set error: {file}</code>.
+  </p>
+</aside>
+
+<h2>Вывод изображения в браузер</h2>
+<p>
+  Метод <code>$image->render()</code> отправляет HTTP-заголовок <code>Content-Type</code> и бинарное содержимое
+  изображения.
+</p>
+<pre><code class="language-php">$image->render();</code></pre>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Если к моменту вызова <code>$image->render()</code> HTTP-заголовки уже отправлены, метод выбросит исключение
+    <code>LogicException</code> с текстом <code>Headers already sent in {file}:{line}</code>.
+  </p>
+</aside>

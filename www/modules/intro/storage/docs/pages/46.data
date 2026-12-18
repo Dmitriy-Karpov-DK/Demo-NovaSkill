@@ -1,0 +1,162 @@
+<h1>Twig</h1>
+<p>
+  <code>Medusa\Helpers\Frontend\Twig</code> отвечает за серверный рендер Twig-шаблонов через fluent-API helper-класса.
+</p>
+
+<h2>Выбор frontend-сущности</h2>
+<p>
+  Для работы с Twig используется конструктор <code>new Medusa\Helpers\Frontend\Twig($entity)</code>, где
+  <code>$entity</code> — имя каталога внутри одного из зарегистрированных source-каталогов frontend:
+</p>
+<pre><code class="language-php">use Medusa\Helpers\Frontend;
+
+$twig = new Frontend\Twig('themes');</code></pre>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Каталог, переданный в <code>$entity</code>, должен существовать хотя бы в одном зарегистрированном source-каталоге
+    frontend, например, внутри <code>www/frontend/</code> или другого пути из <code>src[].path</code>.
+  </p>
+</aside>
+<aside data-callout="tip">
+  <strong>Для справки</strong>
+  <p>
+    При штатном <code>src[].path</code> значение <code>themes</code> будет соответствовать каталогу
+    <code>www/frontend/themes/</code>.
+  </p>
+</aside>
+
+<h2>Имена Twig-файлов</h2>
+<p>
+  Порядок поиска Twig-файлов внутри каталога <code>www/frontend/{entity}/{name}/</code> задаётся в
+  <code>src[].twig.entries</code>. Значения указываются в порядке приоритета. В штатной конфигурации список содержит
+  <code>index.html.twig</code>, <code>index.html</code>, <code>template.html.twig</code>, <code>template.html</code>,
+  <code>view.html.twig</code> и <code>view.html</code>.
+</p>
+<p>
+  Список имён Twig-файлов задаётся в <code>src[].twig.entries</code> файла <code>www/config/frontend.json</code>.
+  Значения указываются в порядке приоритета. Имена должны соответствовать файлам внутри рендеримого блока.
+</p>
+
+<h2>Регистрация Twig-шаблона</h2>
+<p>
+  Регистрация шаблона выполняется методом <code>$twig->include($name, $data = [])</code>, где <code>$name</code> —
+  имя каталога внутри зарегистрированного source-каталога frontend, например, внутри
+  <code>www/frontend/{entity}/</code>, а <code>$data</code> — контекст Twig:
+</p>
+<pre><code class="language-php">$twig->include('default', [
+    'html' => [
+        'lang' => 'ru',
+    ],
+    'head' => [
+        'title' => 'Приветствие',
+    ],
+]);</code></pre>
+<p>
+  Метод <code>include()</code> возвращает текущий объект, поэтому может вызываться цепочкой несколько раз.
+</p>
+<aside data-callout="warning">
+  <strong>Важно</strong>
+  <p>
+    Каталог, переданный в <code>$name</code>, должен существовать хотя бы в одном зарегистрированном source-каталоге
+    frontend, например, внутри <code>www/frontend/{entity}/</code> или другого пути из <code>src[].path</code>.
+  </p>
+</aside>
+
+<h2>Подключение Vite-фрагментов</h2>
+<p>
+  Подключение Vite-фрагментов выполняется методом <code>$twig->with(Medusa\Helpers\Frontend\Vite $object)</code>:
+</p>
+<pre><code class="language-php">$vite = new Medusa\Helpers\Frontend\Vite('themes');
+
+$twig->with(
+    $vite->include('default', [
+        'title' => 'Добро пожаловать!',
+        'subTitle' => 'Это страница приветствия!',
+    ])
+);</code></pre>
+<p>
+  Метод <code>with()</code> возвращает текущий объект, поэтому может вызываться цепочкой несколько раз.
+</p>
+<p>
+  <code>Medusa\Helpers\Frontend\Vite</code> более подробно описан в разделе <strong>Помощники -&gt; Vite</strong>.
+</p>
+<aside data-callout="tip">
+  <strong>Для справки</strong>
+  <p>
+    Метод <code>with()</code> переносит секции из Vite в контекст Twig по следующему соответствию:
+  </p>
+  <ul>
+    <li>
+      секция <code>preload</code> -&gt; контекст <code>head.preload</code>;
+    </li>
+    <li>
+      секция <code>css</code> -&gt; контекст <code>head.styles</code>;
+    </li>
+    <li>
+      секция <code>html</code> -&gt; контекст <code>body.content</code>;
+    </li>
+    <li>
+      секция <code>js</code> -&gt; контекст <code>body.scripts</code>;
+    </li>
+    <li>
+      секция <code>json</code> -&gt; контекст <code>body.state</code>.
+    </li>
+  </ul>
+</aside>
+
+<h2>Автоматическое подключение Vite-фрагментов</h2>
+<p>
+  Общие Vite-фрагменты подключаются статическим методом
+  <code>Medusa\Helpers\Frontend\Twig::autoWith(Medusa\Helpers\Frontend\Vite $object)</code>:
+</p>
+<pre><code class="language-php">use Medusa\Helpers\Frontend;
+
+Frontend\Twig::autoWith(
+    Frontend::vite('constructor')->include('sphere')
+);</code></pre>
+<p>
+  Метод добавляет Vite-объект в общий список, который применяется к Twig-рендерам перед формированием результата.
+</p>
+
+<h2>Получение HTML-результата</h2>
+<p>
+  Получение результата выполняется методом <code>$twig->html($toString = false)</code>:
+</p>
+<pre><code class="language-php">$html = $twig->html(true);</code></pre>
+<p>
+  Метод <code>html()</code> по умолчанию возвращает массив HTML-фрагментов. Если передать аргумент
+  <code>$toString</code> со значением <code>true</code>, метод вернёт готовую HTML-строку.
+</p>
+<aside data-callout="tip">
+  <strong>Для справки</strong>
+  <p>
+    Метод возвращает содержимое Twig-файла, найденного по порядку из <code>src[].twig.entries</code>.
+  </p>
+  <p>
+    Из примера значение <code>default</code> для <code>$name</code> соответствует пути
+    <code>www/frontend/themes/default/</code>.
+  </p>
+</aside>
+<p>
+  Пример содержимого файла <code>www/frontend/themes/default/index.html.twig</code>:
+</p>
+<pre><code class="language-html"><!doctype html>
+<html lang="{{ html.lang | default('en') }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ head.title | default('Page') }}</title>
+
+  {{ head.preload | join('\n\t') | raw }}
+
+  {{ head.styles | join('\n\t') | raw }}
+</head>
+<body>
+  {{ body.content | join('\n\t') | raw }}
+
+  {{ body.scripts | join('\n\t') | raw }}
+
+  {{ body.state | join('\n\t') | raw }}
+</body>
+</html></code></pre>

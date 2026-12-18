@@ -1,0 +1,11 @@
+{
+    "name": "medusa/core",
+    "type": "library",
+    "require": {
+        "mindplay/php-vite": "^1.1",
+        "php-amqplib/php-amqplib": "^3.7",
+        "predis/predis": "^3.5",
+        "twig/twig": "^3.27",
+        "vlucas/phpdotenv": "^5.6"
+    }
+}

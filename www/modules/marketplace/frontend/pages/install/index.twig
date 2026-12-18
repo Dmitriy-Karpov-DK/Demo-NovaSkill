@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="{{ html.lang | default('ru') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ head.title | default('Marketplace - Install') }}</title>
+
+    {{ head.preload | join('\n\t') | raw }}
+
+    {{ head.styles | join('\n\t') | raw }}
+</head>
+<body>
+    {{ body.content | join('\n\t') | raw }}
+
+    {{ body.scripts | join('\n\t') | raw }}
+
+    {{ body.state | join('\n\t') | raw }}
+</body>
+</html>

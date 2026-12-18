@@ -1,0 +1,33 @@
+{
+  "src": [
+    {
+      "path": "/frontend",
+      "twig": {
+        "entries": [
+          "index.html.twig",
+          "index.html",
+          "template.html.twig",
+          "template.html",
+          "view.html.twig",
+          "view.html"
+        ]
+      },
+      "vite": {
+        "entries": [
+          "entry.js",
+          "entry.jsx",
+          "entry.ts",
+          "entry.tsx"
+        ]
+      }
+    }
+  ],
+  "out": {
+    "path": "/build"
+  },
+  "vite": {
+    "alias": {
+      "@shared": "/frontend/_shared"
+    }
+  }
+}

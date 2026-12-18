@@ -1,0 +1,69 @@
+services:
+  web:
+    build:
+      context: .docker
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8001:80"
+    volumes:
+      - ./www:/var/www/html
+      - ${ENV_FILE:-./.env.example}:/var/www/html/.env:ro
+      - ./.volumes/cache:/var/www/html/cache
+      - ./.volumes${STORAGE_ROOT_PATH:-/storage}:/var/www/html${STORAGE_ROOT_PATH:-/storage}
+      - ./.volumes/logs:/var/www/html/logs
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  db:
+    image: mariadb:12.2.2
+    environment:
+      MARIADB_DATABASE: ${PDO_NAME:-app}
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_USER: ${PDO_USER:-medusa}
+      MARIADB_PASSWORD: ${PDO_PASSWORD:-medusa}
+    ports:
+      - "127.0.0.1:3301:3306"
+    volumes:
+      - ./.volumes/db:/var/lib/mysql
+      - ./.data/dump.sql:/docker-entrypoint-initdb.d/dump.sql:ro
+    healthcheck:
+      test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
+      interval: 3s
+      timeout: 5s
+      retries: 4
+      start_period: 15s
+
+  redis:
+    image: redis:8.6.1
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - ./.volumes/redis:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 3s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  rabbitmq:
+    image: rabbitmq:4.2.4
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RMQ_PASS:-guest}
+    ports:
+      - "127.0.0.1:5672:5672"
+    volumes:
+      - ./.volumes/rabbitmq:/var/lib/rabbitmq
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "check_running" ]
+      interval: 3s
+      timeout: 5s
+      retries: 4
+      start_period: 15s
