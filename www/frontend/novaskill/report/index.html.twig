@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="{{ html.lang | default('ru') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ head.title | default('NovaSkill') }}</title>
+    <meta name="description" content="{{ head.description | default('') }}">
+    <link rel="canonical" href="{{ head.canonical | default('') }}">
+    {{ head.preload | default([]) | join('\n\t') | raw }}
+    {{ head.styles | default([]) | join('\n\t') | raw }}
+</head>
+<body>
+    <header class="seo-hero">
+        <h1>{{ head.title | default('NovaSkill') }}</h1>
+        <p>{{ head.description | default('') }}</p>
+    </header>
+    {{ body.content | default([]) | join('\n\t') | raw }}
+    {{ body.scripts | default([]) | join('\n\t') | raw }}
+    {{ body.state | default([]) | join('\n\t') | raw }}
+</body>
+</html>

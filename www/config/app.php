@@ -5,4 +5,5 @@ $_ENV['APP_SET_UTC_TIME_ZONE'] = true;
 
 $_ENV['LOADER_ASSOC_NAMESPACE_DIRECTORY'] = [
     'Medusa' => 'medusa',
+    'App' => 'app',
 ];

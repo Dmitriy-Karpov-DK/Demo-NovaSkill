@@ -1,8 +1,0 @@
-{
-    "name": "@modules/intro",
-    "private": true,
-    "dependencies": {
-        "highlight.js": "^11.11.1",
-        "simplebar": "^6.3.3"
-    }
-}
