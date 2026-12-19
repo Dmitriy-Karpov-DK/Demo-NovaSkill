@@ -1,4 +1,0 @@
-<?php
-
-define('MODULE_INTRO_ROOT_PATH', '/modules/intro');
-define('MODULE_INTRO_ROOT_FULL_PATH', ROOT_FULL_PATH . MODULE_INTRO_ROOT_PATH);
