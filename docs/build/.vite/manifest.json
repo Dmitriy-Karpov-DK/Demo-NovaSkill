@@ -1,0 +1,30 @@
+{
+  "_runtime-dom.esm-bundler-D28Lkk9_.js": {
+    "file": "runtime-dom.esm-bundler-D28Lkk9_.js",
+    "name": "runtime-dom.esm-bundler"
+  },
+  "frontend/novaskill/report/entry.js": {
+    "file": "entry-BQ-3ZTZ7.js",
+    "name": "entry",
+    "src": "frontend/novaskill/report/entry.js",
+    "isEntry": true,
+    "imports": [
+      "_runtime-dom.esm-bundler-D28Lkk9_.js"
+    ],
+    "css": [
+      "entry-Dv1sPVLr.css"
+    ]
+  },
+  "modules/marketplace/frontend/pages/install/entry.js": {
+    "file": "entry-D4hLy4wh.js",
+    "name": "entry",
+    "src": "modules/marketplace/frontend/pages/install/entry.js",
+    "isEntry": true,
+    "imports": [
+      "_runtime-dom.esm-bundler-D28Lkk9_.js"
+    ],
+    "css": [
+      "entry-CTi_DqI4.css"
+    ]
+  }
+}
